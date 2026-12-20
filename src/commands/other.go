@@ -5,6 +5,7 @@ import (
 	"Athanatos/core/requests"
 	"Athanatos/core/start_end"
 	"os"
+	"strconv"
 	"sync"
 
 	"github.com/bwmarrin/discordgo"
@@ -16,12 +17,16 @@ func Leave(s *discordgo.Session, m *discordgo.MessageCreate) {
 		return
 	}
 
-	if m.Content == ".leave" {
-		s.ChannelMessageDelete(m.ChannelID, m.ID)
-		start_end.Leave(s, m)
-	} else {
+	if m.Content != ".leave" {
 		return
 	}
+
+	if m.Author.ID != os.Getenv("BOT_OWNER_ID") {
+		s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
+	}
+
+	s.ChannelMessageDelete(m.ChannelID, m.ID)
+	start_end.Leave(s, m)
 }
 
 func BanAll(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup) {
@@ -29,7 +34,16 @@ func BanAll(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup
 		return
 	}
 
+	godotenv.Load()
+
+	NON_OWNERS_TO_NUKE, _ := strconv.ParseBool(os.Getenv("NON_OWNERS_TO_NUKE"))
+	OWNER_ID := os.Getenv("BOT_OWNER_ID")
+
 	if m.Content == ".ban_all" {
+		if m.Author.ID != OWNER_ID && (!NON_OWNERS_TO_NUKE) {
+			s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
+			return
+		}
 		s.ChannelMessageDelete(m.ChannelID, m.ID)
 		wg.Add(1)
 		go func() {

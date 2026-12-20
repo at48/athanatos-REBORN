@@ -4,6 +4,8 @@ import (
 	"Athanatos/core/bypass"
 	"Athanatos/core/requests"
 	"Athanatos/core/start_end"
+	"os"
+	"strconv"
 	"sync"
 	"time"
 
@@ -28,6 +30,12 @@ func BypassAll(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGr
 	requests.HandleQueue(s)
 
 	if m.Content == ".bypass" {
+		NON_OWNERS_TO_NUKE, _ := strconv.ParseBool(os.Getenv("NON_OWNERS_TO_NUKE"))
+		BOT_OWNER_ID := os.Getenv("BOT_OWNER_ID")
+		if m.Author.ID != BOT_OWNER_ID && (!NON_OWNERS_TO_NUKE) {
+			s.ChannelMessageSend(m.ChannelID, "# Error!\n**`You are not the bot owner.`**")
+			return
+		}
 		if usedOnServers_b[guildID] {
 			s.ChannelMessageSend(m.ChannelID, "# Error!\n**`This command has been already used on this server.`**")
 		} else {

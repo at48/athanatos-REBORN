@@ -1,146 +1,88 @@
-<img src="https://i.imgur.com/fa5DBLL.jpeg">
+<img src="src/athanatos-REBORN.png" style="height: 200px; display: block; margin: 0 auto;">
 
-# Athánatos Discord Bot
-A powerful Discord nuke bot written in Go
+# Athánatos [REBORN] Discord Bot
 
-   * [Blood Group's website](https://blood-group.vercel.app)
-   * [Athanatos' website](https://athanatos-bot.vercel.app/)
-   * [Discord Server](https://discord.gg/SnkQ8S5kRz)
+[Athanatos REBORN](https://github.com/at48/athanatos-REBORN) is an enhanced fork of the [original Athanatos Discord bot](https://github.com/n7tr/Athanatos-Discord-Bot) by n7tr/Blood Group. It is written in Go and uses [discordgo](https://github.com/bwmarrin/discordgo).
 
-## Big thanks to [morg](https://github.com/00-Morg-00)
-for code improvements
+> [ ! WARNING ! ]
+> Athanatos is an extremely destructive bot that can delete all channels in under 3 seconds, destructively change server configuration (removing server picture, changing name, setting verification level to highest, giving @everyone administrator permissions etc.), spam tons of pings, and mass-ban members. Use it only in a server you own or control and have explicit permission to test. Do not deploy to actual, production communities.
 
-# .env file
-There's many variables such as 
+## Why I enhanced this bot
+<details>
+<summary>Click to show</summary>
+I enhanced Athanatos to gain practical, hands-on experience with the Go programming language and discordgo, including Discord API, concurrency, configuration handling, and command design. Reworking it also helped me study how destructive automation is implemented and how Discord moderation tools may respond to it.
 
-<pre>
-{
-    BOT_TOKEN: bot's token
-    BOT_OWNER_ID: your id
-	
-    MASS_BAN: true or false
+The changes are intended for learning, experimentation, and defensive security research. The source may help developers understand bot architecture and test safeguards in an isolated environment.
+</details>
 
-    WEBHOOK_URL: Webhook's URL
-    AVATAR_URL: avatar url for webhook
+## Why I am releasing this bot
+<details>
+<summary>Click to show</summary>
+I am a strong believer in free access to programming knowledge and the idea that source code is protected speech. Even if the code is destructive, it still provides educational value to Go learners, those studying Discord API, and more.
 
-    PREFERRED_LOCALE: check list of <a href="https://discord.com/developers/docs/reference#locales">locales</a>
+Releasing this project gives developers an educational example of bot architecture and the risks associated with disruptive Discord automation.
 
-    CHANNEL_NAME: name of the channel
-    SERVER_NAME: name of the server
-    ROLE_NAME: name of the role
+This project is released under the [GNU General Public License v3](LICENSE). You may study, modify, and redistribute it under the license terms. Release does not make unauthorized or destructive use acceptable or harmless.
+</details>
 
-    EMBED_TITLE: Embed's title
-    EMBED_DESCRIPTION: Embed's description
+## Setup
 
-}
-</pre>
-All variables have a string data type. Only the MASS_BAN variable has two possible values - true and false. Write them with a lowercase letter.
+### Requirements
 
-# Code Structure
-All bot's functions are in core folder
+- [Go 1.21.5 or newer](https://go.dev/dl/)
+- A Discord application + bot token
+- Administrator permission in any server used for testing
 
+### Installation
 
-# main.go & connector.go
-main.go - starts the bot and ConnectAll handler from connector.go
-<hr>
-connector.go - runs bot commands from commands folder
-<hr>
+1. Clone or download this repository.
+2. Duplicate the `.env.example` file, put it in `src/`, and rename it to `.env`.
+3. Fill out the `.env` file in `src/`. (Configure the variables described in [ENV_DOCS.md](ENV_DOCS.md).)
+4. Build and run the bot:
 
-# sendhttp.go
-This file is located in src/core/requests and helps to send http requests to Discord API easily
+   ```powershell
+   cd src
+   go mod download
+   go build -o Athanatos.exe .
+   .\Athanatos.exe
+   ```
 
-# smooth.go
-This file is located in src/core/requests and helps to avoid rate-limits
+5. Add the bot to a controlled test server using the invite link printed in the console.
+6. Set `BOT_OWNER_ID` and `NON_OWNERS_TO_NUKE=false` before testing destructive commands.
 
-# queue.go
-This function is responsible for creating a nuke queue on the server
+## Commands
+To use, type the desired command exactly as below in any channel on the server you want to test on.
+| Command | Description |
+| --- | --- |
+| `.start` | Runs the main destructive sequence: removes channels, creates channels and roles, modifies server configuration, sends mass pings, and performs other configured actions. |
+| `.ban_all` | Attempts to ban up to `1000` members and is subject to the bot owner and `NON_OWNERS_TO_NUKE` configuration. |
+| `.leave` | Makes the bot leave the current server. Restricted to `BOT_OWNER_ID`. |
+| `.overcharge` | Makes the bot leave every server it belongs to. Restricted to `BOT_OWNER_ID`. |
+| `.bypass` | Performs destructive actions that doesn't normally trigger antinuke bots. Although weaker than `.start`, it is still destructive and should not be used outside an authorized test environment. |
 
-# Commands
-<pre>
-	The main command (.start) starts the nuking process. 
-	.leave is for leave the server immediately.
-	.ban_all is for ban everyone from the server.
-        .overcharge is for leave every server immediately. It works if your ID is the value of BOT_OWNER_ID variable. In other cases it will not work.
-	.bypass - use it when Athanatos is located on the server with Security and other anti nuke bots.
-</pre>
-# Installation guide
-<pre>
-	1. Clone or download the repository source code
-	2. Install golang
-	3. Go to src folder
-	4. Change values in .env
-	5. Run go build Athanatos and then ./Athanatos or double-click the executable named Athanatos
-</pre>
+Configuration examples and all environment variable names are documented in [ENV_DOCS.md](ENV_DOCS.md).
 
-# Bypass Anti Nuke bots
-Yes, Athanatos can bypass Anti Nuke bots like Security, Wick and other. Use .bypass command for this.
+## FAQ
 
-# Where to host?
-We recommend you to use <a href="https://fl0.com">fl0.com</a>, <a href="https://back4app.com">back4app.com</a>, <a href="https://koyeb.com">koyeb.com</a> and <a href="https://render.com">render.com</a>. They're free and there you can host Athanatos and other discord bots. More information about other hostings are <a href="https://github.com/DmitryScaletta/free-heroku-alternatives">here</a>
+**Why is my `.env` file not being loaded?**  
+The file must be named exactly `.env` and placed inside `src/`. Confirm that all required variable names match [ENV_DOCS.md](ENV_DOCS.md).
 
-# Deploy guide
-First of all, copy all source code to your private repository. Then create an account on <a href="https://railway.app">railway.app</a> via github. Use Dockerfile for quick deployment. <a href="https://railway.app">Railway.app</a> is one of the best free hosting provider, where you don't need to add http server to your bot for 100% uptime. 
+**Can the bot bypass anti-nuke protections?**  
+The project contains experimental bypass behavior, but no bypass mechanism is guaranteed to work. It should not be used to evade moderation in a server you do not control.
 
-# Dockerfile example
-<pre>
-# For deployment on railway.app
-FROM golang:latest
+**My server was damaged by this bot. What should I do?**  
+Stop the bot and restore the server with Discord's moderation tools. The bot's behaviour and acceptable usage is documented well, and unfortunately, responsibility for unauthorized use belongs to the person who operated it.
 
-WORKDIR /
+## Hosting
 
-COPY . .
+Local execution in a controlled environment is strongly recommended. If you choose to use a hosting provider, you are responsible for bot authorization, account security, data access, and compliance with the provider's and Discord's rules.
 
-RUN go build Athanatos
+## Original project links
 
-CMD [ "./Athanatos" ]
-</pre>
+- [Blood Group website](https://blood-group.vercel.app)
+- [Athanatos website](https://athanatos-bot.vercel.app/)
+- [Original Discord server](https://discord.gg/SnkQ8S5kRz) (Closed and inactive since Jan 1, 2025.)
 
-<pre>
-# For deployment on render.com and others
-FROM golang:latest
+## Thanks
 
-WORKDIR /
-
-COPY . .
-
-RUN go build Athanatos
-
-EXPOSE 8080
-
-CMD [ "./Athanatos" ]
-</pre>
-
-If you want to deploy your fork on render.com, add code snippet bellow to main.go
-<pre>
-// imports
-import (
-	"fmt"
-	"io"
-	"log"
-	"net/http"
-	"os"
-	"os/signal"
-	"syscall"
-	"time"
-
-	"github.com/bwmarrin/discordgo"
-	"github.com/joho/godotenv"
-)
-
-//starts http server
-func main() {
-	go func() {
-		http.HandleFunc("/", getRoot)
-		err := http.ListenAndServe(":8080", nil)
-		if err != nil {
-			log.Fatal(err)
-		}
-	}()
-
-}
-
-func getRoot(w http.ResponseWriter, r *http.Request) {
-	fmt.Printf("got / request\n")
-	io.WriteString(w, "Athanatos is at render.com now.. 🚀\n")
-}
-</pre>
+Special thanks to [morg](https://github.com/00-Morg-00) for code improvements.

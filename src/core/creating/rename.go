@@ -3,11 +3,9 @@ package creating
 import (
 	"encoding/base64"
 	"fmt"
-	"io/ioutil"
 	"os"
 
 	"github.com/bwmarrin/discordgo"
-	"github.com/joho/godotenv"
 )
 
 func GuildRename(s *discordgo.Session, m *discordgo.MessageCreate) {
@@ -18,10 +16,10 @@ func GuildRename(s *discordgo.Session, m *discordgo.MessageCreate) {
 		return
 	}
 
-	godotenv.Load()
 	server_name := os.Getenv("SERVER_NAME")
+	SERVER_IMG_FILE_NAME := os.Getenv("SERVER_IMG_FILE_NAME")
 
-	avatarData, _ := ioutil.ReadFile("avatar.webp")
+	avatarData, _ := os.ReadFile(SERVER_IMG_FILE_NAME)
 	avatarBase64 := base64.StdEncoding.EncodeToString(avatarData)
 
 	guildID := guild.ID

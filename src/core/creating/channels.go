@@ -34,7 +34,7 @@ func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGro
 	CHANNEL_NAME := os.Getenv("CHANNEL_NAME")
 	EMBED_DESCRIPTION := os.Getenv("EMBED_DESCRIPTION")
 	EMBED_TITLE := os.Getenv("EMBED_TITLE")
-	AVATAR_URL := os.Getenv("AVATAR_URL")
+	EMBED_IMG_URL := os.Getenv("EMBED_IMG_URL")
 
 	guild, err := s.State.Guild(m.GuildID)
 	if err != nil {
@@ -43,7 +43,7 @@ func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGro
 	}
 
 	thumbnail := discordgo.MessageEmbedThumbnail{
-		URL: AVATAR_URL,
+		URL: EMBED_IMG_URL,
 	}
 
 	embed := discordgo.MessageEmbed{

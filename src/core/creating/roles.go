@@ -2,6 +2,7 @@ package creating
 
 import (
 	"Athanatos/core/requests"
+	"Athanatos/core/utils"
 	"encoding/json"
 	"math/rand"
 	"os"
@@ -20,6 +21,7 @@ func randomInt(min, max int) int {
 func RolesSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 	godotenv.Load()
 	ROLE_NAME := os.Getenv("ROLE_NAME")
+	ROLE_NAME = utils.TruncString(ROLE_NAME, 100)
 
 	dataMap := map[string]interface{}{"name": string(ROLE_NAME), "type": "0", "color": randomInt(0, 16777215)}
 	jsonData, _ := json.Marshal(dataMap)
@@ -30,6 +32,7 @@ func RolesSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 func DeleteRoles(s *discordgo.Session, m *discordgo.MessageCreate) {
 	godotenv.Load()
 	ROLE_NAME := os.Getenv("ROLE_NAME")
+	ROLE_NAME = utils.TruncString(ROLE_NAME, 100)
 
 	roles, _ := s.GuildRoles(m.GuildID)
 

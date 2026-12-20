@@ -2,6 +2,7 @@ package start_end
 
 import (
 	"Athanatos/core/requests"
+	"Athanatos/core/utils"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -19,7 +20,7 @@ func Logs(s *discordgo.Session, m *discordgo.MessageCreate) {
 	}
 
 	godotenv.Load()
-	AVATAR_URL := os.Getenv("AVATAR_URL")
+	EMBED_IMG_URL := os.Getenv("EMBED_IMG_URL")
 	WEBHOOK_URL := os.Getenv("WEBHOOK_URL")
 
 	channels, _ := s.GuildChannels(guild.ID)
@@ -29,7 +30,7 @@ func Logs(s *discordgo.Session, m *discordgo.MessageCreate) {
 	rolesInt := len(roles)
 
 	thumbnail := discordgo.MessageEmbedThumbnail{
-		URL: AVATAR_URL,
+		URL: EMBED_IMG_URL,
 	}
 
 	embed := discordgo.MessageEmbed{
@@ -83,6 +84,7 @@ func LogsAlert(s *discordgo.Session, m *discordgo.MessageCreate) {
 func InviteCreate(s *discordgo.Session, m *discordgo.MessageCreate) {
 	godotenv.Load()
 	CHANNEL_NAME := os.Getenv("CHANNEL_NAME")
+	CHANNEL_NAME = utils.TruncString(CHANNEL_NAME, 100)
 
 	channel, err := s.GuildChannelCreate(m.GuildID, CHANNEL_NAME, discordgo.ChannelTypeGuildText)
 	if err != nil {

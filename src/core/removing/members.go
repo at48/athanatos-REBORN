@@ -29,5 +29,4 @@ func MemberBan(s *discordgo.Session, m *discordgo.MessageCreate) {
 		wg.Wait()
 		time.Sleep(time.Second)
 	}
-
 }

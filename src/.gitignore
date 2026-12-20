@@ -1,0 +1,5 @@
+# ignore sensitive .env file
+.env
+
+# ignore compiled binaries
+*.exe

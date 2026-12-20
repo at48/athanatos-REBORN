@@ -1,10 +1,12 @@
 package main
 
 import (
+	"Athanatos/core/utils"
 	"fmt"
 	"log"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 
 	"github.com/bwmarrin/discordgo"
@@ -12,12 +14,13 @@ import (
 )
 
 func main() {
-	godotenv.Load()
+	err := godotenv.Overload()
+	if err != nil {
+		log.Fatal("Failed to load .env: ", err)
+	}
+
 	BOT_TOKEN := os.Getenv("BOT_TOKEN")
 	sess, err := discordgo.New("Bot " + BOT_TOKEN)
-	if err != nil {
-		log.Fatal(err)
-	}
 
 	// Handlers
 	sess.AddHandler(ConnectAll)
@@ -28,18 +31,27 @@ func main() {
 	//Authorization
 	err = sess.Open()
 
+	BOT_OFFLINE, _ := strconv.ParseBool(os.Getenv("BOT_OFFLINE"))
 	//Set Status
-	sess.UpdateStreamingStatus(0, ".start / Athanatos", "https://www.twitch.tv/404")
+	sess.UpdateStreamingStatus(
+		utils.BoolToInt(BOT_OFFLINE),
+		utils.TruncString(os.Getenv("BOT_STATUS"), 128),
+		"https://www.twitch.tv/404",
+	)
 
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer sess.Close()
 
-	fmt.Println("The bot is online!\n\n[/] TOKEN: " + BOT_TOKEN + "\n[/] LINK: https://discord.com/api/oauth2/authorize?client_id=" + sess.State.User.ID + "&permissions=8&scope=bot")
+	utils.PrintInfo()
+
+	fmt.Println("\nThe bot is online!\n\n[/] TOKEN: **********" +
+		"\n[/] LINK: https://discord.com/api/oauth2/authorize?client_id=" + sess.State.User.ID + "&permissions=8&scope=bot",
+	)
 
 	sc := make(chan os.Signal, 1)
+	fmt.Println("\n\t[X] Press Ctrl + C to close.")
 	signal.Notify(sc, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
 	<-sc
-
 }
