@@ -4,6 +4,10 @@
 
 [Athanatos REBORN](https://github.com/at48/athanatos-REBORN) is an enhanced fork of the [original Athanatos Discord bot](https://github.com/n7tr/Athanatos-Discord-Bot) by n7tr/Blood Group. It is written in Go and uses [discordgo](https://github.com/bwmarrin/discordgo).
 
+See [CHANGES.md](CHANGES.md) for a summary of notable project changes.
+
+Modifications were made by your boy [at48](https://github.com/at48).
+
 > [ ! WARNING ! ]
 > Athanatos is an extremely destructive bot that can delete all channels in under 3 seconds, destructively change server configuration (removing server picture, changing name, setting verification level to highest, giving @everyone administrator permissions etc.), spam tons of pings, and mass-ban members. Use it only in a server you own or control and have explicit permission to test. Do not deploy to actual, production communities.
 
