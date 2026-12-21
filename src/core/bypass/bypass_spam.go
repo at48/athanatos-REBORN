@@ -24,13 +24,13 @@ func BypassSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitG
 	EMBED_TITLE = utils.TruncString(EMBED_TITLE, 256)
 
 	if EMBED_DESCRIPTION == "" {
-		EMBED_DESCRIPTION = "```This server was unfortunately nuked by Athanatos REBORN, a modified version of the [original Athanatos bot](https://github.com/n7tr/Athanatos-Discord-Bot/blob/main/src/.env) made by Blood Group.\nYou can find my source code [here](https://github.com/at48/athanatos-reborn).```"
+		EMBED_DESCRIPTION = "```This server was unfortunately nuked by Athanatos REBORN, a modified version of the [original Athanatos bot](https://github.com/n7tr/Athanatos-Discord-Bot) made by Blood Group.\nYou can find the modified source code [here](https://github.com/at48/athanatos-reborn).```"
 	}
 	if EMBED_TITLE == "" {
 		EMBED_TITLE = "**This server has been nuked by Athanatos REBORN**"
 	}
 	if EMBED_IMG_URL == "" {
-		EMBED_IMG_URL = "" // soon
+		EMBED_IMG_URL = "https://github.com/at48/athanatos-REBORN/blob/main/src/athanatos-REBORN.png?raw=true"
 	}
 
 	guild, err := s.State.Guild(m.GuildID)

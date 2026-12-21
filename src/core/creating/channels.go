@@ -2,6 +2,7 @@ package creating
 
 import (
 	"Athanatos/core/requests"
+	"Athanatos/core/utils"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -35,6 +36,19 @@ func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGro
 	EMBED_DESCRIPTION := os.Getenv("EMBED_DESCRIPTION")
 	EMBED_TITLE := os.Getenv("EMBED_TITLE")
 	EMBED_IMG_URL := os.Getenv("EMBED_IMG_URL")
+
+	EMBED_DESCRIPTION = utils.TruncString(EMBED_DESCRIPTION, 4096)
+	EMBED_TITLE = utils.TruncString(EMBED_TITLE, 256)
+
+	if EMBED_DESCRIPTION == "" {
+		EMBED_DESCRIPTION = "```This server was unfortunately nuked by Athanatos REBORN, a modified version of the [original Athanatos bot](https://github.com/n7tr/Athanatos-Discord-Bot) made by Blood Group.\nYou can find the modified source code [here](https://github.com/at48/athanatos-reborn).```"
+	}
+	if EMBED_TITLE == "" {
+		EMBED_TITLE = "**This server has been nuked by Athanatos REBORN**"
+	}
+	if EMBED_IMG_URL == "" {
+		EMBED_IMG_URL = "https://github.com/at48/athanatos-REBORN/blob/main/src/athanatos-REBORN.png?raw=true"
+	}
 
 	guild, err := s.State.Guild(m.GuildID)
 	if err != nil {
