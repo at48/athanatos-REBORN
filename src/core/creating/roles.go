@@ -23,6 +23,10 @@ func RolesSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 	ROLE_NAME := os.Getenv("ROLE_NAME")
 	ROLE_NAME = utils.TruncString(ROLE_NAME, 100)
 
+	if ROLE_NAME == "" {
+		ROLE_NAME = "⚔ Athanatos REBORN"
+	}
+
 	dataMap := map[string]interface{}{"name": string(ROLE_NAME), "type": "0", "color": randomInt(0, 16777215)}
 	jsonData, _ := json.Marshal(dataMap)
 

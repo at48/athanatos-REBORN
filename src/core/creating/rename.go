@@ -1,6 +1,7 @@
 package creating
 
 import (
+	"Athanatos/core/utils"
 	"encoding/base64"
 	"fmt"
 	"os"
@@ -17,6 +18,12 @@ func GuildRename(s *discordgo.Session, m *discordgo.MessageCreate) {
 	}
 
 	server_name := os.Getenv("SERVER_NAME")
+	server_name = utils.TruncString(server_name, 100)
+
+	if len(server_name) < 2 {
+		server_name = "★ Athanatos REBORN"
+	}
+
 	SERVER_IMG_FILE_NAME := os.Getenv("SERVER_IMG_FILE_NAME")
 
 	avatarData, _ := os.ReadFile(SERVER_IMG_FILE_NAME)

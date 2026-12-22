@@ -47,7 +47,7 @@ func TestEnvironmentVariableStatusChecksAvatarFile(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			gotMarker, gotStatus := environmentVariableStatus("AVATAR_FILE_NAME", test.value)
+			gotMarker, gotStatus := environmentVariableStatus("SERVER_IMG_FILE_NAME", test.value)
 			if gotMarker != test.wantMarker || gotStatus != test.wantStatus {
 				t.Errorf("environmentVariableStatus() = (%q, %q), want (%q, %q)", gotMarker, gotStatus, test.wantMarker, test.wantStatus)
 			}

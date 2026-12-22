@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bwmarrin/discordgo"
 	"github.com/joho/godotenv"
 )
 
@@ -47,10 +48,22 @@ func PrintInfo() {
 
 	printBanner(minimizePrint)
 	printIntro(minimizePrint)
-	fmt.Println()
-	fmt.Print(".env Variables Status:\n\n")
-	printBoolSetting("MASS_BAN", "reads as:")
-	printBoolSetting("NON_OWNERS_TO_NUKE", "reads as:")
+	if !minimizePrint {
+		fmt.Println()
+		fmt.Print(".env Variables Status:\n")
+	}
+	for _, name := range []string{
+		"MASS_BAN",
+		"NON_OWNERS_CAN_NUKE",
+		"ENABLE_TEST_COMMANDS",
+		"BAN_RMV_MESSAGES",
+		"MINIMIZE_PRINT",
+		"BOT_INVISIBLE",
+	} {
+		if err := printBoolSetting(name); err != nil {
+			warnings = append(warnings, name+" could not be parsed as a boolean. Please review src/.env and correct this value.")
+		}
+	}
 
 	ownerID := os.Getenv("BOT_OWNER_ID")
 	ownerMarker := "[♕]"
@@ -58,28 +71,25 @@ func PrintInfo() {
 		warnings = append(warnings, "BOT_OWNER_ID length looks off. Are you sure this is a User ID?")
 		ownerMarker = "[_]"
 	}
-	fmt.Println("\t"+ownerMarker+" BOT_OWNER_ID reads as:", ownerID)
+	fmt.Println("\t" + ownerMarker + " BOT_OWNER_ID reads as: \"" + ownerID + "\"")
 
 	rolesSpamCount, err := clampedCountSetting("ROLES_SPAM_CT")
 	if err != nil {
-		fmt.Println("\t[ ] ROLES_SPAM_CT reads improperly. During nuke:", err)
+		warnings = append(warnings, "ROLES_SPAM_CT could not be parsed as an integer or is outside the supported range. Please review src/.env and correct this value. It will be set to 50.")
 	}
 
 	channelsSpamCount, e := strconv.Atoi(os.Getenv("CHANNELS_SPAM_CT"))
 
 	if e != nil {
 		channelsSpamCount = 50
-		fmt.Println("\t[!] Error reading CHANNELS_SPAM_CT, set to", channelsSpamCount)
+		fmt.Printf("\t[!] Error parsing CHANNELS_SPAM_CT as an integer: %v; default of %d will be used.\n", e, channelsSpamCount)
+		warnings = append(warnings, "CHANNELS_SPAM_CT could not be parsed as an integer. Please review src/.env and correct this value. A default of 50 will be used if bot is deployed as-is.")
 	} else {
 		channelsSpamCount, e = Clamp2(channelsSpamCount)
 		fmt.Println("\t[*] CHANNELS_SPAM_CT reads as:", channelsSpamCount)
 		if e != nil {
 			fmt.Println("\t    which will be clamped to:", channelsSpamCount)
 		}
-	}
-
-	if err != nil {
-		fmt.Println("\t    which will be clamped to:", Clamp(channelsSpamCount))
 	}
 
 	if channelsSpamCount < 25 {
@@ -109,6 +119,15 @@ func PrintInfo() {
 	if len(os.Getenv("EMBED_DESCRIPTION")) > 4096 {
 		warnings = append(warnings, "EMBED_DESCRIPTION is longer than Discord's limit of 4096. Will be truncated.")
 	}
+	if server_name_len := len(os.Getenv("SERVER_NAME")); server_name_len > 100 || server_name_len < 2 {
+		warnings = append(
+			warnings,
+			"SERVER_NAME length is not within Discord's limits of 2-100. It will be truncated or replaced to fit the length requirements.",
+		)
+	}
+	if os.Getenv("ROLE_NAME") == "" || len(os.Getenv("ROLE_NAME")) > 100 {
+		warnings = append(warnings, "ROLE_NAME is either empty or too long. It will be truncated or replaced to fit the length requirements.")
+	}
 
 	printEnvironmentVariables(envVariables)
 	printWarnings(warnings)
@@ -117,7 +136,9 @@ func PrintInfo() {
 // Prints the values of the environment variables in the table nicely.
 func printEnvironmentVariables(variables map[string]string) {
 	speciallyHandled := map[string]struct{}{
-		"MASS_BAN": {}, "NON_OWNERS_TO_NUKE": {}, "BOT_OWNER_ID": {},
+		"MASS_BAN": {}, "NON_OWNERS_CAN_NUKE": {}, "ENABLE_TEST_COMMANDS": {},
+		"BAN_RMV_MESSAGES": {}, "MINIMIZE_PRINT": {}, "BOT_INVISIBLE": {},
+		"BOT_OWNER_ID":  {},
 		"ROLES_SPAM_CT": {}, "CHANNELS_SPAM_CT": {}, "BOT_STATUS": {},
 	}
 	names := make([]string, 0, len(variables))
@@ -149,7 +170,7 @@ func printEnvironmentVariables(variables map[string]string) {
 			}
 		} else {
 			fmt.Println("\t[*] PREFERRED_LOCALE reads as:", value)
-			fmt.Print("\t    Validity:", IsValidLocale(value))
+			fmt.Print("\t    Valid: ", IsValidLocale(value))
 			if !IsValidLocale(value) {
 				fmt.Print("\n\t    Value of 'el' (Greek) will be used during nuke.")
 			}
@@ -216,7 +237,7 @@ func printBanner(minimizePrint bool) {
 
 // Print bot intro and about.
 func printIntro(minimizePrint bool) {
-	fmt.Println("Athanatos REBORN")
+	fmt.Println("\t\t\tAthanatos REBORN")
 	if !minimizePrint {
 		fmt.Println()
 		fmt.Println("A powerful Discord nuke bot written in Go, capable of tearing down a server in seconds.")
@@ -226,11 +247,10 @@ func printIntro(minimizePrint bool) {
 }
 
 // Prints boolean settings and what they will be parsed as.
-func printBoolSetting(name, description string) {
+func printBoolSetting(name string) error {
 	rawValue := os.Getenv(name)
 	parsedValue, err := strconv.ParseBool(rawValue)
 	if err != nil {
-		fmt.Printf("\t[!] %s is missing or invalid. Using false.\n", name)
 		parsedValue = false
 	}
 
@@ -243,19 +263,28 @@ func printBoolSetting(name, description string) {
 	if err != nil {
 		marker = "[_]"
 	}
-	fmt.Println("\t"+marker, name, description, rawValue)
-	fmt.Println("\t    Which parses to boolean as:", parsedValue)
+	errorStatus := "improperly (err parsing w/ Go's str to bool parse: Defaulted to false)."
+	if err == nil {
+		errorStatus = "properly (parsed w/o error by Go's str to bool parse)."
+	}
+	parsedText := "False"
+	if parsedValue {
+		parsedText = "True"
+	}
+	fmt.Println("\t"+marker, name, "reads as:", fmt.Sprintf("%q", rawValue), "\n\t    which parses to:", parsedText, ", and it parses", errorStatus)
+	return err
 }
 
 // Prints clamped values nicely.
 func clampedCountSetting(name string) (int, error) {
 	value, parseErr := strconv.Atoi(os.Getenv(name))
+	if parseErr != nil {
+		value = 50
+		fmt.Printf("\t[!] Error parsing %s as an integer: %v; default of %d will be used.\n", name, parseErr, value)
+		return value, parseErr
+	}
 	if name == "ROLES_SPAM_CT" {
-		marker := "[*]"
-		if parseErr != nil {
-			marker = "[_]"
-		}
-		fmt.Println("\t"+marker+" ROLES_SPAM_CT reads as:", value)
+		fmt.Println("\t[*] ROLES_SPAM_CT reads as:", value)
 		value, err := Clamp2(value)
 		if err != nil {
 			fmt.Println("\t    which will be clamped to:", value)
@@ -327,4 +356,8 @@ func FileExists(path string) (bool, error) {
 	}
 
 	return false, err
+}
+
+func GetBotInviteLink(sess *discordgo.Session) string {
+	return "https://discord.com/api/oauth2/authorize?client_id=" + sess.State.User.ID + "&permissions=8&scope=bot"
 }

@@ -1,1 +1,5 @@
+# ignore sensitive .env file while keeping the template .env.example
 src/.env
+
+# ignore compiled binaries
+*.exe

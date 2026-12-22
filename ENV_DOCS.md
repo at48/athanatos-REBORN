@@ -1,8 +1,8 @@
-# .env File Usage & Documentation
-The .env file stores your configs, authentication tokens, and more.
+# .env File Usage and Documentation
+The `.env` file stores configuration, authentication tokens, and other settings.
 This document provides a tutorial on how to set the variables, what they do, how to avoid common isuses, and more.
 
-**Create a copy of `.env.template`. Rename it to `.env`. Make sure the file is named exactly `.env` and inside the /src directory!!!**
+**Create a copy of `src/.env.example`, rename the copy to `src/.env`, and keep it named exactly `.env`.**
 
 ## Cool things to look out for
 - Don't commit the `.env` file with your secrets, and especially don't commit it to a GitHub repository.
@@ -25,15 +25,19 @@ What each of the fields do and how to fill them out.
 ## Configs
 
 ### Booleans
-Do not mix capitalization, otherwise unexpected behavior/reading might occur. i.e. type `true`, not `TRue`.
+Do not mix capitalization, otherwise unexpected behavior/reading errors might occur. i.e. type `true`, not `TRue`.
 
-<span style="color: orange; font-weight: bold;">NON_OWNERS_TO_NUKE</span> - Whether or not non-owners can use server nuking commands like `.ban_all` or `.start`. Suggested value: `false`.
+<span style="color: orange; font-weight: bold;">NON_OWNERS_CAN_NUKE</span> - Whether or not non-owners can use server nuking commands like `.ban_all` or `.start`. Suggested value: `false`.
+
+<span style="color: orange; font-weight: bold;">ENABLE_TEST_COMMANDS</span> - Enables the test and weaker server-destruction commands: `.destroy_channels`, `.ruin_settings`, `.attack_roles`, `.flood_messages`, and `.flood_channels`. Suggested and safest value: `false`. Enable this only in an isolated, bot-owned, or explicitly authorized test server and keep `BOT_OWNER_ID` restricted. These commands are not a complete replacement for the production nuke sequence and may still delete channels or roles, alter server settings, flood mentions or channels, and trigger Discord API rate limits.
 
 <span style="color: orange; font-weight: bold;">MASS_BAN</span> - Whether or not to automatically ban up to 1000 people at the end of the `.start` sequence.
 
+<span style="color: orange; font-weight: bold;">BAN_RMV_MESSAGES</span> - Whether or not to delete the message history (up to 7 days) of users banned by the bot.
+
 <span style="color: orange; font-weight: bold;">MINIMIZE_PRINT</span> - Whether or not to minimize the content printed in the console.
 
-<span style="color: orange; font-weight: bold;">BOT_OFFLINE</span> - Whether or not the bot appears as offline. If set to true, the bot will appear as offline/inactive. NOTE: Bot status will not be shown if this is set to true; statuses only appear for online users and bots.
+<span style="color: orange; font-weight: bold;">BOT_INVISIBLE</span> - Whether or not the bot will be invisible (i.e. appear offline to others). If set to true, the bot will appear as offline/inactive. This has no effect on the bot's destructive capabilities, and commands like `.start` will still work like normal. NOTE: Bot status will NOT be shown if this is set to true; invisibility suppresses them.
 
 ---
 ### Integers
@@ -41,7 +45,7 @@ Do not mix capitalization, otherwise unexpected behavior/reading might occur. i.
 
 <span style="color: orange; font-weight: bold;">ROLES_SPAM_CT</span> - How many roles to flood the server with in the `.start` command sequence. This value is clamped from 1 to 50. Suggested value: 25+
 
-<span style="color: orange; font-weight: bold;">CHANNELS_SPAM_CT</span> - How many channels to flood the server with in the `.start` command sequence. This value is clamped from 1 to 50. Suggested value: 25+
+<span style="color: orange; font-weight: bold;">CHANNELS_SPAM_CT</span> - How many channels to create in `.start` and `.flood_channels`. This value is clamped from 1 to 50. Suggested value: 25+. `.flood_messages` does not create channels; it uses existing text channels and is limited to 50 channels.
 
 ---
 ### Strings
@@ -49,7 +53,7 @@ Do not mix capitalization, otherwise unexpected behavior/reading might occur. i.
 
 <span style="color: orange; font-weight: bold;">EMBED_IMG_URL</span> - Image hosted on the provided URL will be displayed on the embed the bot spams while nuking.
 
-<span style="color: orange; font-weight: bold;">PREFERRED_LOCALE</span> - What to set the official language of the server as during nuking. Primarily affects community discovery and how bots interact with it. Attackers often pick languages nobody on the server speaks to maximize destruction. Generally, English speakers rarely speak Greek ("el"), Bulgarian ("bg"), and Lithuanian ("lt").
+<span style="color: orange; font-weight: bold;">PREFERRED_LOCALE</span> - Preferred locale to set during a test server configuration sequence. Discord locale codes are used. Invalid values fall back to Greek (`el`) according to the current startup validation behavior.
 
 <span style="color: orange; font-weight: bold;">BOT_STATUS</span> - What the bot will set its status to (the status is the little text field displayed next to the bot's name on the users list).
 
@@ -57,7 +61,7 @@ Do not mix capitalization, otherwise unexpected behavior/reading might occur. i.
 
 <span style="color: orange; font-weight: bold;">SERVER_NAME</span> - What to set the server name as during a nuke. For maximum destruction, put a character not on a standard keyboard to make deleting the server, which requires typing the name of it, one more annoying.
 
-<span style="color: orange; font-weight: bold;">ROLE_NAME</span> - What the spammed role's names are.
+<span style="color: orange; font-weight: bold;">ROLE_NAME</span> - Name used for spammed roles and for the role created by `.admin_me`. It is truncated to 100 characters; if it is empty, a default name is used.
 
 <span style="color: orange; font-weight: bold;">SERVER_IMG_FILE_NAME</span> - Name of the image that the bot will set as the server icon. **Put the image in the `/src` folder.** Try to use `.png` or `.webp`, I cannot guarantee that other formats will work.
 

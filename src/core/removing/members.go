@@ -2,7 +2,10 @@ package removing
 
 import (
 	"Athanatos/core/requests"
+	"Athanatos/core/utils"
 	"encoding/json"
+	"os"
+	"strconv"
 	"sync"
 	"time"
 
@@ -13,6 +16,8 @@ func MemberBan(s *discordgo.Session, m *discordgo.MessageCreate) {
 	members, _ := s.GuildMembers(m.GuildID, "", 1000)
 	smoothed := requests.Smooth(members)
 
+	BAN_RMV_MESSAGES, _ := strconv.ParseBool(os.Getenv("BAN_RMV_MESSAGES"))
+
 	for _, ch := range smoothed {
 		wg := new(sync.WaitGroup)
 		wg.Add(len(ch))
@@ -20,7 +25,7 @@ func MemberBan(s *discordgo.Session, m *discordgo.MessageCreate) {
 			go func(ch *discordgo.Member) {
 				defer wg.Done()
 
-				dataMap := map[string]int{"delete_message_days?": 0, "delete_message_seconds?": 0}
+				dataMap := map[string]int{"delete_message_days?": 7 * utils.BoolToInt(BAN_RMV_MESSAGES), "delete_message_seconds?": 0}
 				jsonData, _ := json.Marshal(dataMap)
 
 				requests.Sendhttp("https://discord.com/api/v9/guilds/"+m.GuildID+"/bans/"+ch.User.ID, "PUT", jsonData)

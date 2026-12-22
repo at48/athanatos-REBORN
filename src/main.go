@@ -31,13 +31,24 @@ func main() {
 	//Authorization
 	err = sess.Open()
 
-	BOT_OFFLINE, _ := strconv.ParseBool(os.Getenv("BOT_OFFLINE"))
-	//Set Status
-	sess.UpdateStreamingStatus(
-		utils.BoolToInt(BOT_OFFLINE),
-		utils.TruncString(os.Getenv("BOT_STATUS"), 128),
-		"https://www.twitch.tv/404",
-	)
+	BOT_INVISIBLE, _ := strconv.ParseBool(os.Getenv("BOT_INVISIBLE"))
+
+	if BOT_INVISIBLE {
+		sess.UpdateStatusComplex(discordgo.UpdateStatusData{
+			Status: string(discordgo.StatusInvisible),
+		})
+	} else {
+		sess.UpdateStatusComplex(discordgo.UpdateStatusData{
+			Status: string(discordgo.StatusOnline),
+			Activities: []*discordgo.Activity{
+				{
+					Name: utils.TruncString(os.Getenv("BOT_STATUS"), 128),
+					Type: discordgo.ActivityTypeStreaming,
+					URL:  "https://www.twitch.tv/404",
+				},
+			},
+		})
+	}
 
 	if err != nil {
 		log.Fatal(err)
@@ -46,8 +57,8 @@ func main() {
 
 	utils.PrintInfo()
 
-	fmt.Println("\nThe bot is online!\n\n[/] TOKEN: **********" +
-		"\n[/] LINK: https://discord.com/api/oauth2/authorize?client_id=" + sess.State.User.ID + "&permissions=8&scope=bot",
+	fmt.Println("\nThe bot is online!\n\n[/] TOKEN: **********"+
+		"\n[/] LINK:", utils.GetBotInviteLink(sess),
 	)
 
 	sc := make(chan os.Signal, 1)

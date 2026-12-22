@@ -1,48 +1,37 @@
-<img src="src/athanatos-REBORN.png" style="height: 200px; display: block; margin: 0 auto;">
+<img src="src/athanatos-REBORN.png" style="height: 200px; display: block; margin: 0 auto;" alt="Athanatos REBORN artwork">
 
-# Athánatos [REBORN] Discord Bot
+# Athanatos [REBORN]
 
-[Athanatos REBORN](https://github.com/at48/athanatos-REBORN) is an enhanced fork of the [original Athanatos Discord bot](https://github.com/n7tr/Athanatos-Discord-Bot) by n7tr/Blood Group. It is written in Go and uses [discordgo](https://github.com/bwmarrin/discordgo).
+Athanatos REBORN is a Go-based Discord bot fork of the [original Athanatos Discord bot](https://github.com/n7tr/Athanatos-Discord-Bot). It uses [`discordgo`](https://github.com/bwmarrin/discordgo) and provides configuration for a bot-presence, server notification, and destructive test operations.
 
-See [CHANGES.md](CHANGES.md) for a summary of notable project changes.
+See [CHANGES.md](CHANGES.md) for the fork summary and [ENV_DOCS.md](ENV_DOCS.md) for complete environment-variable documentation.
 
-Modifications were made by your boy [at48](https://github.com/at48).
+> [!WARNING]
+> This project can delete channels, rename servers, replace roles, grant `@everyone` administrator access, send mass pings, delete emojis, ban members, and leave servers.
+>
+> Run it only in an isolated server that you own or have explicit written permission to test. Never use it against real, production, or third-party communities.
 
-> [ ! WARNING ! ]
-> Athanatos is an extremely destructive bot that can delete all channels in under 3 seconds, destructively change server configuration (removing server picture, changing name, setting verification level to highest, giving @everyone administrator permissions etc.), spam tons of pings, and mass-ban members. Use it only in a server you own or control and have explicit permission to test. Do not deploy to actual, production communities.
+## Purpose
 
-## Why I enhanced this bot
-<details>
-<summary>Click to show</summary>
-I enhanced Athanatos to gain practical, hands-on experience with the Go programming language and discordgo, including Discord API, concurrency, configuration handling, and command design. Reworking it also helped me study how destructive automation is implemented and how Discord moderation tools may respond to it.
+This fork is maintained as a Go and Discord API learning project for controlled security and moderation testing. It demonstrates bot initialization, message commands, concurrent HTTP operations, configuration loading, Discord guild modification, and defensive failure scenarios.
 
-The changes are intended for learning, experimentation, and defensive security research. The source may help developers understand bot architecture and test safeguards in an isolated environment.
-</details>
+The code is released under the [GNU General Public License v3](LICENSE). Releasing the source does not authorize harmful or unauthorized use.
 
-## Why I am releasing this bot
-<details>
-<summary>Click to show</summary>
-I am a strong believer in free access to programming knowledge and the idea that source code is protected speech. Even if the code is destructive, it still provides educational value to Go learners, those studying Discord API, and more.
+## Requirements
 
-Releasing this project gives developers an educational example of bot architecture and the risks associated with disruptive Discord automation.
-
-This project is released under the [GNU General Public License v3](LICENSE). You may study, modify, and redistribute it under the license terms. Release does not make unauthorized or destructive use acceptable or harmless.
-</details>
+- Go 1.21.5 or newer
+- A Discord application and bot token
+- A controlled test server
+- Bot permissions appropriate to the operations you enable
 
 ## Setup
 
-### Requirements
-
-- [Go 1.21.5 or newer](https://go.dev/dl/)
-- A Discord application + bot token
-- Administrator permission in any server used for testing
-
-### Installation
-
-1. Clone or download this repository.
-2. Duplicate the `.env.example` file, put it in `src/`, and rename it to `.env`.
-3. Fill out the `.env` file in `src/`. (Configure the variables described in [ENV_DOCS.md](ENV_DOCS.md).)
-4. Build and run the bot:
+1. Clone the repository.
+2. Copy `src/.env.example` to `src/.env`.
+3. Set at least `BOT_TOKEN` and `BOT_OWNER_ID`.
+4. Review [ENV_DOCS.md](ENV_DOCS.md) and set the remaining values deliberately.
+5. Place `SERVER_IMG_FILE_NAME` inside `src/` if you enable the server icon change.
+6. Build and run:
 
    ```powershell
    cd src
@@ -51,42 +40,114 @@ This project is released under the [GNU General Public License v3](LICENSE). You
    .\Athanatos.exe
    ```
 
-5. Add the bot to a controlled test server using the invite link printed in the console.
-6. Set `BOT_OWNER_ID` and `NON_OWNERS_TO_NUKE=false` before testing destructive commands.
+7. Invite the bot to the isolated test server with the link printed at startup.
+
+At startup, the bot:
+
+- loads `src/.env`;
+- validates and prints a masked configuration summary;
+- opens the Discord session;
+- sets either invisible or online presence;
+- waits for configured commands.
 
 ## Commands
-To use, type the desired command exactly as below in any channel on the server you want to test on.
-| Command | Description |
-| --- | --- |
-| `.start` | Runs the main destructive sequence: removes channels, creates channels and roles, modifies server configuration, sends mass pings, and performs other configured actions. |
-| `.ban_all` | Attempts to ban up to `1000` members and is subject to the bot owner and `NON_OWNERS_TO_NUKE` configuration. |
-| `.leave` | Makes the bot leave the current server. Restricted to `BOT_OWNER_ID`. |
-| `.overcharge` | Makes the bot leave every server it belongs to. Restricted to `BOT_OWNER_ID`. |
-| `.bypass` | Performs destructive actions that doesn't normally trigger antinuke bots. Although weaker than `.start`, it is still destructive and should not be used outside an authorized test environment. |
 
-Configuration examples and all environment variable names are documented in [ENV_DOCS.md](ENV_DOCS.md).
+Commands are case-sensitive and must be entered exactly as shown. Destructive commands should be used only in an authorized test server.
+
+| Command | Where | Behavior |
+| --- | --- | --- |
+| `.start` | Server text channel | Runs the full configured nuke sequence: modifies server metadata and verification settings, deletes channels, creates spam channels and webhooks, replaces roles, optionally bans members, deletes emojis, and leaves the server. |
+| `.ban_all` | Server text channel | Attempts to ban up to 1,000 guild members and applies the `BAN_RMV_MESSAGES` setting. |
+| `.destroy_channels` | Server text channel | Deletes the server's channels and creates one replacement text channel. |
+| `.ruin_settings` | Server text channel | Test-only command that renames the server, applies verification/settings changes, and edits the server roles. |
+| `.attack_roles` | Server text channel | Test-only command that deletes the server roles, applies role edits, and creates the configured number of roles. |
+| `.flood_messages` | Server text channel | Test-only command that sends the `.start`-style embed payload with TTS and `@everyone` across existing text channels, up to a 50-channel limit. It does not create channels. |
+| `.flood_channels` | Server text channel | Test-only command that creates the configured number of text channels. |
+| `.leave` | Server text channel | Attempts to leave the current server. Intended for the configured bot owner. |
+| `.admin_me` | Server text channel | Creates a hoisted role with administrator permission and assigns it to `BOT_OWNER_ID`. Owner-only. |
+| `.overcharge` | Server text channel | Attempts to leave every server visible to the bot. Restricted to `BOT_OWNER_ID`. |
+| `.invite` | Direct messages | Sends the bot's OAuth2 invite link. |
+| `.bypass` | Server text channel | Deprecated. Sends a direct-message notice and does not run the old bypass behavior. |
+
+`.start` and `.ban_all` require `BOT_OWNER_ID` when `NON_OWNERS_CAN_NUKE=false`. `.start` can only be deployed once per guild.
+
+### Test commands
+
+Set `ENABLE_TEST_COMMANDS=true` to enable `.destroy_channels`, `.ruin_settings`, `.attack_roles`, `.flood_messages`, and `.flood_channels`. Keep this disabled by default and use test commands only in a bot-owned or explicitly authorized isolated server.
+
+These commands are limited destructive or stress-testing operations. They are useful for observing anti-nuke behavior, Discord API throttling, and partial server damage, but they are not a complete or accurate representation of a modern `.start` nuke sequence. Combining them or running them repeatedly can still delete data, alter server settings and roles, spam mentions and channels, or trigger Discord API rate limits.
+
+> [!WARNING]
+> Do not run destructive commands more than once or deploy the bot twice at the same time. Concurrent executions and duplicate bot instances send overlapping Discord API requests, which can trigger Discord API rate limits and make repeated or inconsistent changes across the server. Only deploy one bot instance and wait for a command to finish before using another destructive command.
+>
+> It is strongly recommended to set `NON_OWNERS_CAN_NUKE=false` and configure `BOT_OWNER_ID`. This limits destructive commands such as `.start`, `.ban_all`, `.destroy_channels`, and `.leave` to the configured bot owner, reducing the risk of unauthorized users triggering mass disruption or driving the bot into Discord API limits.
+
+## Why `.bypass` is Deprecated
+
+The old `.bypass` behavior attempted to evade anti-nuke protections by changing server settings and generating traffic. It is no longer implemented because it was unreliable and could be interrupted or blocked by modern moderation and Discord permissions.
+
+Sending `.bypass` now only sends a direct-message deprecation notice. `.start` remains a separate, highly destructive test sequence and must be used only in an isolated server that you own or are explicitly authorized to test.
+
+## Configuration
+
+The main settings are:
+
+- Authentication: `BOT_TOKEN`, `BOT_OWNER_ID`
+- Access: `NON_OWNERS_CAN_NUKE`
+- Test commands: `ENABLE_TEST_COMMANDS`
+- Mass ban: `MASS_BAN`, `BAN_RMV_MESSAGES`
+- Console: `MINIMIZE_PRINT`
+- Presence: `BOT_INVISIBLE`, `BOT_STATUS`
+- Spam counts: `CHANNELS_SPAM_CT`, `ROLES_SPAM_CT`
+- Admin role name: `ROLE_NAME` (used by `.admin_me` and role spam)
+- Server text and images: `SERVER_NAME`, `SERVER_IMG_FILE_NAME`, `CHANNEL_NAME`, `ROLE_NAME`
+- Embed content: `EMBED_TITLE`, `EMBED_DESCRIPTION`, `EMBED_IMG_URL`
+- Server settings: `PREFERRED_LOCALE`
+- Reporting: `WEBHOOK_URL`
+
+Boolean values should be lowercase `true` or `false`. Counts are clamped to `1`-`50`. Do not commit `src/.env` or share its token or webhook URL.
+
+See [ENV_DOCS.md](ENV_DOCS.md) for defaults, limits, and startup behavior.
+
+## Docker
+
+A `src/Dockerfile` is included. Build it from the `src/` directory:
+
+```powershell
+cd src
+docker build -t athanatos-reborn .
+docker run --rm --mount "type=bind,source=$PWD/.env,target=/app/.env,readonly" athanatos-reborn
+```
+
+Keep the container and `.env` file isolated. Docker does not make destructive bot operations safe or authorized.
 
 ## FAQ
 
-**Why is my `.env` file not being loaded?**  
-The file must be named exactly `.env` and placed inside `src/`. Confirm that all required variable names match [ENV_DOCS.md](ENV_DOCS.md).
+**Why isn't `.env` loading?**
 
-**Can the bot bypass anti-nuke protections?**  
-The project contains experimental bypass behavior, but no bypass mechanism is guaranteed to work. It should not be used to evade moderation in a server you do not control.
+The file must be named exactly `.env`, exist in `src/`, and contain valid names and values. Startup calls `godotenv.Overload()`, so process environment behavior should also be checked when running under a service manager or container.
 
-**My server was damaged by this bot. What should I do?**  
-Stop the bot and restore the server with Discord's moderation tools. The bot's behaviour and acceptable usage is documented well, and unfortunately, responsibility for unauthorized use belongs to the person who operated it.
+**Why is a setting not taking effect?**
 
-## Hosting
+Invalid booleans parse as `false` in many paths. Invalid or missing integer values receive conservative fallbacks or are clamped. Use lowercase values and restart the process after editing `src/.env`.
 
-Local execution in a controlled environment is strongly recommended. If you choose to use a hosting provider, you are responsible for bot authorization, account security, data access, and compliance with the provider's and Discord's rules.
+**Can the bot bypass anti-nuke or moderation systems?**
 
-## Original project links
+No. The deprecated `.bypass` command does not bypass protections. It only sends a deprecation notice. Anti-nuke systems, Discord permissions, rate limits, API errors, or webhook permissions can interrupt or prevent operations. This is not a guarantee of success or a bypass mechanism.
 
-- [Blood Group website](https://blood-group.vercel.app)
-- [Athanatos website](https://athanatos-bot.vercel.app/)
-- [Original Discord server](https://discord.gg/SnkQ8S5kRz) (Closed and inactive since Jan 1, 2025.)
+## Development
 
-## Thanks
+Run Go tests from the repository root:
 
-Special thanks to [morg](https://github.com/00-Morg-00) for code improvements.
+```powershell
+cd src
+go test ./...
+```
+
+The utility package includes tests for sensitive environment-variable detection and server-image file checks.
+
+## Attribution
+
+- Fork and modifications: [at48](https://github.com/at48)
+- Original project: [n7tr/Athanatos-Discord-Bot](https://github.com/n7tr/Athanatos-Discord-Bot)
+- Discord library: [`discordgo`](https://github.com/bwmarrin/discordgo)
