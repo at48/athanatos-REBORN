@@ -1,11 +1,10 @@
 package removing
 
 import (
+	"Athanatos/core/env_helper"
 	"Athanatos/core/requests"
 	"Athanatos/core/utils"
 	"encoding/json"
-	"os"
-	"strconv"
 	"sync"
 	"time"
 
@@ -16,7 +15,7 @@ func MemberBan(s *discordgo.Session, m *discordgo.MessageCreate) {
 	members, _ := s.GuildMembers(m.GuildID, "", 1000)
 	smoothed := requests.Smooth(members)
 
-	BAN_RMV_MESSAGES, _ := strconv.ParseBool(os.Getenv("BAN_RMV_MESSAGES"))
+	BAN_RMV_MESSAGES := env_helper.Env.BAN_RMV_MESSAGES
 
 	for _, ch := range smoothed {
 		wg := new(sync.WaitGroup)

@@ -1,11 +1,11 @@
 package creating
 
 import (
+	"Athanatos/core/env_helper"
 	"Athanatos/core/requests"
 	"Athanatos/core/utils"
 	"encoding/json"
 	"math/rand"
-	"os"
 	"sync"
 	"time"
 
@@ -20,7 +20,7 @@ func randomInt(min, max int) int {
 
 func RolesSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 	godotenv.Load()
-	ROLE_NAME := os.Getenv("ROLE_NAME")
+	ROLE_NAME := env_helper.Env.ROLE_NAME
 	ROLE_NAME = utils.TruncString(ROLE_NAME, 100)
 
 	if ROLE_NAME == "" {
@@ -35,7 +35,7 @@ func RolesSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 
 func DeleteRoles(s *discordgo.Session, m *discordgo.MessageCreate) {
 	godotenv.Load()
-	ROLE_NAME := os.Getenv("ROLE_NAME")
+	ROLE_NAME := env_helper.Env.ROLE_NAME
 	ROLE_NAME = utils.TruncString(ROLE_NAME, 100)
 
 	roles, _ := s.GuildRoles(m.GuildID)

@@ -2,8 +2,7 @@ package main
 
 import (
 	"Athanatos/commands"
-	"os"
-	"strconv"
+	"Athanatos/core/env_helper"
 	"sync"
 
 	"github.com/bwmarrin/discordgo"
@@ -25,7 +24,7 @@ func ConnectAll(s *discordgo.Session, m *discordgo.MessageCreate) {
 	commands.BypassWarn(s, m, &wg)  // .bypass
 	commands.GetInvite(s, m, &wg)   // .invite
 
-	enableTestCommands, _ := strconv.ParseBool(os.Getenv("ENABLE_TEST_COMMANDS"))
+	enableTestCommands := env_helper.Env.ENABLE_TEST_COMMANDS
 	if enableTestCommands {
 		commands.DestroyChannels(s, m, &wg)
 		commands.RuinSettings(s, m, &wg)

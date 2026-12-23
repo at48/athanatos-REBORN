@@ -1,17 +1,17 @@
 package requests
 
 import (
+	"Athanatos/core/env_helper"
 	"bytes"
 	"io"
 	"net/http"
-	"os"
 
 	"github.com/joho/godotenv"
 )
 
 func Sendhttp(url string, method string, data []byte) string {
 	godotenv.Load()
-	TOKEN := os.Getenv("BOT_TOKEN")
+	TOKEN := env_helper.Env.BOT_TOKEN
 	client := &http.Client{}
 
 	var req *http.Request

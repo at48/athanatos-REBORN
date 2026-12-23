@@ -3,14 +3,12 @@ package commands
 import (
 	"Athanatos/core/bypass"
 	"Athanatos/core/creating"
+	"Athanatos/core/env_helper"
 	"Athanatos/core/removing"
 	"Athanatos/core/requests"
 	"Athanatos/core/start_end"
-	"Athanatos/core/utils"
 	"fmt"
 	"log"
-	"os"
-	"strconv"
 	"sync"
 
 	"github.com/bwmarrin/discordgo"
@@ -31,27 +29,15 @@ func Start(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup)
 		return
 	}
 
-	OWNER_ID := os.Getenv("BOT_OWNER_ID")
-	MASS_BAN := os.Getenv("MASS_BAN")
-	MASSBAN, _ := strconv.ParseBool(MASS_BAN)
-	NON_OWNERS_CAN_NUKE := os.Getenv("NON_OWNERS_CAN_NUKE")
-	NON_OWNERS_CAN_NUKE_BOOL, _ := strconv.ParseBool(NON_OWNERS_CAN_NUKE)
+	OWNER_ID := env_helper.Env.BOT_OWNER_ID
+	MASSBAN := env_helper.Env.MASS_BAN
+	NON_OWNERS_CAN_NUKE_BOOL := env_helper.Env.NON_OWNERS_CAN_NUKE
 
-	CHANNELS_SPAM_CT, err := strconv.Atoi(os.Getenv("CHANNELS_SPAM_CT"))
+	CHANNELS_SPAM_CT := env_helper.Env.CHANNELS_SPAM_CT
 
-	if err != nil {
-		CHANNELS_SPAM_CT = 50
-	}
-	CHANNELS_SPAM_CT = utils.Clamp(CHANNELS_SPAM_CT)
+	ROLES_SPAM_CT := env_helper.Env.ROLES_SPAM_CT
 
-	ROLES_SPAM_CT, err := strconv.Atoi(os.Getenv("ROLES_SPAM_CT"))
-
-	if err != nil {
-		ROLES_SPAM_CT = 50
-	}
-	ROLES_SPAM_CT = utils.Clamp(ROLES_SPAM_CT)
-
-	if m.Content == ".start" {
+	if m.Content == ".start" || m.Content == ".s" {
 		if m.Author.ID != OWNER_ID && !NON_OWNERS_CAN_NUKE_BOOL {
 			fmt.Println("Non-owner attempted to use the bot: ", m.Author.ID)
 			err := s.ChannelMessageDelete(m.ChannelID, m.ID)

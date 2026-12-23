@@ -1,11 +1,11 @@
 package creating
 
 import (
+	"Athanatos/core/env_helper"
 	"Athanatos/core/requests"
 	"Athanatos/core/utils"
 	"encoding/json"
 	"fmt"
-	"os"
 	"sync"
 	"time"
 
@@ -41,9 +41,9 @@ func DeleteChannels(s *discordgo.Session, channels []*discordgo.Channel) {
 func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, channels []*discordgo.Channel, username string, avatarurl string) {
 	godotenv.Load()
 
-	EMBED_DESCRIPTION := utils.TruncString(os.Getenv("EMBED_DESCRIPTION"), 4096)
-	EMBED_TITLE := utils.TruncString(os.Getenv("EMBED_TITLE"), 256)
-	EMBED_IMG_URL := os.Getenv("EMBED_IMG_URL")
+	EMBED_DESCRIPTION := env_helper.Env.EMBED_DESCRIPTION
+	EMBED_TITLE := env_helper.Env.EMBED_TITLE
+	EMBED_IMG_URL := env_helper.Env.EMBED_IMG_URL
 
 	if EMBED_DESCRIPTION == "" {
 		EMBED_DESCRIPTION = "```This server was unfortunately nuked by Athanatos REBORN, a modified version of the [original Athanatos bot](https://github.com/n7tr/Athanatos-Discord-Bot) made by Blood Group.\nYou can find the modified source code [here](https://github.com/at48/athanatos-reborn).```"
@@ -126,10 +126,10 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup, username string, avatarurl string) {
 	godotenv.Load()
 
-	CHANNEL_NAME := os.Getenv("CHANNEL_NAME")
-	EMBED_DESCRIPTION := os.Getenv("EMBED_DESCRIPTION")
-	EMBED_TITLE := os.Getenv("EMBED_TITLE")
-	EMBED_IMG_URL := os.Getenv("EMBED_IMG_URL")
+	CHANNEL_NAME := env_helper.Env.CHANNEL_NAME
+	EMBED_DESCRIPTION := env_helper.Env.EMBED_DESCRIPTION
+	EMBED_TITLE := env_helper.Env.EMBED_TITLE
+	EMBED_IMG_URL := env_helper.Env.EMBED_IMG_URL
 
 	CHANNEL_NAME = utils.TruncString(CHANNEL_NAME, 100)
 	EMBED_DESCRIPTION = utils.TruncString(EMBED_DESCRIPTION, 4096)

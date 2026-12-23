@@ -3,14 +3,12 @@ package commands
 import (
 	"Athanatos/core/bypass"
 	"Athanatos/core/creating"
+	"Athanatos/core/env_helper"
 	"Athanatos/core/removing"
 	"Athanatos/core/requests"
 	"Athanatos/core/start_end"
-	"Athanatos/core/utils"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"sync"
 
 	"github.com/bwmarrin/discordgo"
@@ -30,17 +28,14 @@ func AdminMe(s *discordgo.Session, m *discordgo.MessageCreate) {
 		return
 	}
 
-	if m.Author.ID != os.Getenv("BOT_OWNER_ID") {
+	if m.Author.ID != env_helper.Env.BOT_OWNER_ID {
 		s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
 		return
 	}
 
 	_ = s.ChannelMessageDelete(m.ChannelID, m.ID)
 
-	roleName := utils.TruncString(os.Getenv("ROLE_NAME"), 100)
-	if roleName == "" {
-		roleName = "⚔ Athanatos REBORN"
-	}
+	roleName := env_helper.Env.ROLE_NAME
 
 	permissions := int64(8)
 	hoist := true
@@ -74,7 +69,7 @@ func Leave(s *discordgo.Session, m *discordgo.MessageCreate) {
 		return
 	}
 
-	if m.Author.ID != os.Getenv("BOT_OWNER_ID") {
+	if m.Author.ID != env_helper.Env.BOT_OWNER_ID {
 		s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
 		return
 	}
@@ -90,8 +85,8 @@ func BanAll(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup
 
 	godotenv.Load()
 
-	NON_OWNERS_CAN_NUKE, _ := strconv.ParseBool(os.Getenv("NON_OWNERS_CAN_NUKE"))
-	OWNER_ID := os.Getenv("BOT_OWNER_ID")
+	NON_OWNERS_CAN_NUKE := env_helper.Env.NON_OWNERS_CAN_NUKE
+	OWNER_ID := env_helper.Env.BOT_OWNER_ID
 
 	if m.Content == ".ban_all" {
 		if m.Author.ID != OWNER_ID && (!NON_OWNERS_CAN_NUKE) {
@@ -117,14 +112,11 @@ func DestroyChannels(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.
 	if m.Content != ".destroy_channels" {
 		return
 	}
-	NON_OWNERS_CAN_NUKE, _ := strconv.ParseBool(os.Getenv("NON_OWNERS_CAN_NUKE"))
-	if (m.Author.ID != os.Getenv("BOT_OWNER_ID")) && (!NON_OWNERS_CAN_NUKE) {
+	NON_OWNERS_CAN_NUKE := env_helper.Env.NON_OWNERS_CAN_NUKE
+	if (m.Author.ID != env_helper.Env.BOT_OWNER_ID) && (!NON_OWNERS_CAN_NUKE) {
 		s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
 		return
 	}
-
-	CHANNELS_SPAM_CT, _ := strconv.Atoi(os.Getenv("SPAM_CHANNELS_CT"))
-	CHANNELS_SPAM_CT = utils.Clamp(CHANNELS_SPAM_CT)
 
 	channels, err := s.GuildChannels(m.GuildID)
 	if err != nil {
@@ -133,10 +125,7 @@ func DestroyChannels(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.
 	creating.DeleteChannels(s, channels)
 
 	// Let's make another channel for convenience in case the user wants to deploy another cmd.
-	CHANNEL_NAME := utils.TruncString(os.Getenv("CHANNEL_NAME"), 100)
-	if CHANNEL_NAME == "" {
-		CHANNEL_NAME = "> Athanatos REBORN <"
-	}
+	CHANNEL_NAME := env_helper.Env.CHANNEL_NAME
 
 	dataMap := map[string]string{"name": string(CHANNEL_NAME), "type": "0"}
 	jsonData, _ := json.Marshal(dataMap)
@@ -153,8 +142,8 @@ func RuinSettings(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wai
 	}
 	s.ChannelMessageDelete(m.ChannelID, m.ID)
 
-	NON_OWNERS_CAN_NUKE, _ := strconv.ParseBool(os.Getenv("NON_OWNERS_CAN_NUKE"))
-	if (m.Author.ID != os.Getenv("BOT_OWNER_ID")) && (!NON_OWNERS_CAN_NUKE) {
+	NON_OWNERS_CAN_NUKE := env_helper.Env.NON_OWNERS_CAN_NUKE
+	if (m.Author.ID != env_helper.Env.BOT_OWNER_ID) && (!NON_OWNERS_CAN_NUKE) {
 		s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
 		return
 	}
@@ -174,8 +163,8 @@ func AttackRoles(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wait
 	}
 	s.ChannelMessageDelete(m.ChannelID, m.ID)
 
-	NON_OWNERS_CAN_NUKE, _ := strconv.ParseBool(os.Getenv("NON_OWNERS_CAN_NUKE"))
-	if (m.Author.ID != os.Getenv("BOT_OWNER_ID")) && (!NON_OWNERS_CAN_NUKE) {
+	NON_OWNERS_CAN_NUKE := env_helper.Env.NON_OWNERS_CAN_NUKE
+	if (m.Author.ID != env_helper.Env.BOT_OWNER_ID) && (!NON_OWNERS_CAN_NUKE) {
 		s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
 		return
 	}
@@ -189,13 +178,8 @@ func AttackRoles(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wait
 
 	creating.EditRoles(s, m)
 
-	ROLES_SPAM_CT, err := strconv.Atoi(os.Getenv("ROLES_SPAM_CT"))
+	ROLES_SPAM_CT := env_helper.Env.ROLES_SPAM_CT
 
-	if err != nil {
-		ROLES_SPAM_CT = 50
-	}
-
-	ROLES_SPAM_CT = utils.Clamp(ROLES_SPAM_CT)
 	for i := 0; i < ROLES_SPAM_CT; i++ {
 		wg.Add(1)
 		go func() {
@@ -215,8 +199,8 @@ func FloodMessages(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wa
 	}
 	s.ChannelMessageDelete(m.ChannelID, m.ID)
 
-	NON_OWNERS_CAN_NUKE, _ := strconv.ParseBool(os.Getenv("NON_OWNERS_CAN_NUKE"))
-	if (m.Author.ID != os.Getenv("BOT_OWNER_ID")) && (!NON_OWNERS_CAN_NUKE) {
+	NON_OWNERS_CAN_NUKE := env_helper.Env.NON_OWNERS_CAN_NUKE
+	if (m.Author.ID != env_helper.Env.BOT_OWNER_ID) && (!NON_OWNERS_CAN_NUKE) {
 		s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
 		return
 	}
@@ -251,21 +235,14 @@ func FloodChannels(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wa
 	}
 	s.ChannelMessageDelete(m.ChannelID, m.ID)
 
-	NON_OWNERS_CAN_NUKE, _ := strconv.ParseBool(os.Getenv("NON_OWNERS_CAN_NUKE"))
-	if (m.Author.ID != os.Getenv("BOT_OWNER_ID")) && (!NON_OWNERS_CAN_NUKE) {
+	NON_OWNERS_CAN_NUKE := env_helper.Env.NON_OWNERS_CAN_NUKE
+	if (m.Author.ID != env_helper.Env.BOT_OWNER_ID) && (!NON_OWNERS_CAN_NUKE) {
 		s.ChannelMessageSend(m.ChannelID, "# **Error!**\n`You are not the bot owner.`")
 		return
 	}
-	CHANNEL_NAME := utils.TruncString(os.Getenv("CHANNEL_NAME"), 100)
-	if CHANNEL_NAME == "" {
-		CHANNEL_NAME = "> Athanatos REBORN <"
-	}
+	CHANNEL_NAME := env_helper.Env.CHANNEL_NAME
 
-	CHANNELS_SPAM_CT, err := strconv.Atoi(os.Getenv("CHANNELS_SPAM_CT"))
-	if err != nil {
-		CHANNELS_SPAM_CT = 50
-	}
-	CHANNELS_SPAM_CT = utils.Clamp(CHANNELS_SPAM_CT)
+	CHANNELS_SPAM_CT := env_helper.Env.CHANNELS_SPAM_CT
 
 	createChannel := func() {
 		defer wg.Done()
@@ -290,7 +267,7 @@ func FloodChannels(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wa
 
 func LeaveEveryServer(s *discordgo.Session, m *discordgo.MessageCreate) {
 	godotenv.Load()
-	BOT_OWNER_ID := os.Getenv("BOT_OWNER_ID")
+	BOT_OWNER_ID := env_helper.Env.BOT_OWNER_ID
 
 	if m.Author.ID == s.State.User.ID {
 		return

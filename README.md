@@ -56,7 +56,7 @@ Commands are case-sensitive and must be entered exactly as shown. Destructive co
 
 | Command | Where | Behavior |
 | --- | --- | --- |
-| `.start` | Server text channel | Runs the full configured nuke sequence: modifies server metadata and verification settings, deletes channels, creates spam channels and webhooks, replaces roles, optionally bans members, deletes emojis, and leaves the server. |
+| `.start` or `.s` | Server text channel | Runs the full configured nuke sequence: modifies server metadata and verification settings, deletes channels, creates spam channels and webhooks, replaces roles, optionally bans members, deletes emojis, and leaves the server. |
 | `.ban_all` | Server text channel | Attempts to ban up to 1,000 guild members and applies the `BAN_RMV_MESSAGES` setting. |
 | `.destroy_channels` | Server text channel | Deletes the server's channels and creates one replacement text channel. |
 | `.ruin_settings` | Server text channel | Test-only command that renames the server, applies verification/settings changes, and edits the server roles. |

@@ -1,25 +1,22 @@
 package main
 
 import (
+	"Athanatos/core/env_helper"
 	"Athanatos/core/utils"
 	"fmt"
 	"log"
 	"os"
 	"os/signal"
-	"strconv"
 	"syscall"
 
 	"github.com/bwmarrin/discordgo"
-	"github.com/joho/godotenv"
 )
 
 func main() {
-	err := godotenv.Overload()
-	if err != nil {
-		log.Fatal("Failed to load .env: ", err)
-	}
 
-	BOT_TOKEN := os.Getenv("BOT_TOKEN")
+	env_helper.Setup()
+
+	BOT_TOKEN := env_helper.Env.BOT_TOKEN
 	sess, err := discordgo.New("Bot " + BOT_TOKEN)
 
 	// Handlers
@@ -31,7 +28,7 @@ func main() {
 	//Authorization
 	err = sess.Open()
 
-	BOT_INVISIBLE, _ := strconv.ParseBool(os.Getenv("BOT_INVISIBLE"))
+	BOT_INVISIBLE := env_helper.Env.BOT_INVISIBLE
 
 	if BOT_INVISIBLE {
 		sess.UpdateStatusComplex(discordgo.UpdateStatusData{
@@ -42,7 +39,7 @@ func main() {
 			Status: string(discordgo.StatusOnline),
 			Activities: []*discordgo.Activity{
 				{
-					Name: utils.TruncString(os.Getenv("BOT_STATUS"), 128),
+					Name: env_helper.Env.BOT_STATUS,
 					Type: discordgo.ActivityTypeStreaming,
 					URL:  "https://www.twitch.tv/404",
 				},
@@ -55,7 +52,7 @@ func main() {
 	}
 	defer sess.Close()
 
-	utils.PrintInfo()
+	env_helper.PrintEnvVariables()
 
 	fmt.Println("\nThe bot is online!\n\n[/] TOKEN: **********"+
 		"\n[/] LINK:", utils.GetBotInviteLink(sess),

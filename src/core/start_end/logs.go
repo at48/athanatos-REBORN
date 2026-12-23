@@ -1,11 +1,11 @@
 package start_end
 
 import (
+	"Athanatos/core/env_helper"
 	"Athanatos/core/requests"
 	"Athanatos/core/utils"
 	"encoding/json"
 	"fmt"
-	"os"
 
 	"github.com/bwmarrin/discordgo"
 	"github.com/joho/godotenv"
@@ -20,8 +20,8 @@ func Logs(s *discordgo.Session, m *discordgo.MessageCreate) {
 	}
 
 	godotenv.Load()
-	EMBED_IMG_URL := os.Getenv("EMBED_IMG_URL")
-	WEBHOOK_URL := os.Getenv("WEBHOOK_URL")
+	EMBED_IMG_URL := env_helper.Env.EMBED_IMG_URL
+	WEBHOOK_URL := env_helper.Env.WEBHOOK_URL
 
 	channels, _ := s.GuildChannels(guild.ID)
 	textChannels := len(channels)
@@ -66,7 +66,7 @@ func LogsAlert(s *discordgo.Session, m *discordgo.MessageCreate) {
 	}
 
 	godotenv.Load()
-	WEBHOOK_URL := os.Getenv("WEBHOOK_URL")
+	WEBHOOK_URL := env_helper.Env.WEBHOOK_URL
 
 	embed := discordgo.MessageEmbed{
 		Title: "Server " + fmt.Sprint(guild.Name) + " has been nuked via ``.bypass`` command.",
@@ -83,7 +83,7 @@ func LogsAlert(s *discordgo.Session, m *discordgo.MessageCreate) {
 
 func InviteCreate(s *discordgo.Session, m *discordgo.MessageCreate) {
 
-	CHANNEL_NAME := os.Getenv("CHANNEL_NAME")
+	CHANNEL_NAME := env_helper.Env.CHANNEL_NAME
 	CHANNEL_NAME = utils.TruncString(CHANNEL_NAME, 100)
 
 	if CHANNEL_NAME == "" {
@@ -97,7 +97,7 @@ func InviteCreate(s *discordgo.Session, m *discordgo.MessageCreate) {
 	}
 
 	godotenv.Load()
-	WEBHOOK_URL := os.Getenv("WEBHOOK_URL")
+	WEBHOOK_URL := env_helper.Env.WEBHOOK_URL
 
 	invite, err := s.ChannelInviteCreate(channel.ID, discordgo.Invite{})
 	if err != nil {

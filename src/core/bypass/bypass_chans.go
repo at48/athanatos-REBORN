@@ -1,10 +1,9 @@
 package bypass
 
 import (
+	"Athanatos/core/env_helper"
 	"Athanatos/core/requests"
-	"Athanatos/core/utils"
 	"encoding/json"
-	"os"
 
 	"github.com/bwmarrin/discordgo"
 	"github.com/joho/godotenv"
@@ -13,13 +12,7 @@ import (
 // Require phone verification to talk in the server and set the guild's `preferred_locale` to the PREFERRED_LOCALE env variable (defaults to Greek).
 func PhoneLock(m *discordgo.MessageCreate) {
 	godotenv.Load()
-	PREFERRED_LOCALE := os.Getenv("PREFERRED_LOCALE")
-
-	locale_valid := utils.IsValidLocale(PREFERRED_LOCALE)
-
-	if !locale_valid {
-		PREFERRED_LOCALE = "el"
-	}
+	PREFERRED_LOCALE := env_helper.Env.PREFERRED_LOCALE
 
 	dataMap := map[string]any{
 		"preferred_locale":   PREFERRED_LOCALE,
