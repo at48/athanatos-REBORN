@@ -2,26 +2,33 @@
 
 # Athanatos [REBORN]
 
-Athanatos REBORN is a Go-based Discord bot fork of the [original Athanatos Discord bot](https://github.com/n7tr/Athanatos-Discord-Bot). It uses [`discordgo`](https://github.com/bwmarrin/discordgo) and provides configuration for a bot-presence, server notification, and destructive test operations.
+Athanatos REBORN is a Discord bot written in Go and fork of the [original Athanatos Discord bot](https://github.com/n7tr/Athanatos-Discord-Bot). It uses [`discordgo`](https://github.com/bwmarrin/discordgo) and provides tons of configuration options.
 
 See [CHANGES.md](CHANGES.md) for the fork summary and [ENV_DOCS.md](ENV_DOCS.md) for complete environment-variable documentation.
 
 > [!WARNING]
-> This project can delete channels, rename servers, replace roles, grant `@everyone` administrator access, send mass pings, delete emojis, ban members, and leave servers.
+> This bot is destructive, powerful, and very fast. It can delete channels, rename servers, replace roles, grant `@everyone` administrator access, send mass pings, delete emojis, ban members, and otherwise utterly render a server unrecognisable in under a minute.
 >
-> Run it only in an isolated server that you own or have explicit written permission to test. Never use it against real, production, or third-party communities.
+> Run it only in an isolated server that you own or have explicit written permission to test.
+
+But if you want to do that, well, I really can't stop you, I'm a line on a README. But don't do it. You might get banned from Discord and some people probably spent a lot of time building that server.
 
 ## Purpose
 
-This fork is maintained as a Go and Discord API learning project for controlled security and moderation testing. It demonstrates bot initialization, message commands, concurrent HTTP operations, configuration loading, Discord guild modification, and defensive failure scenarios.
+This fork is maintained as a Go and Discord API learning/dual use project for controlled security and moderation testing.
 
-The code is released under the [GNU General Public License v3](LICENSE). Releasing the source does not authorize harmful or unauthorized use.
+You can use it to:
+- Test antinuke bots you're considering adding to your server.
+- Test your own antinuke bot that you are developing.
+- Filmmaking/Documentaries involving Discord nukes.
+- Study nuke bots/Discord API
+
+The code is released under the [GNU General Public License v3](LICENSE) so you can study and build it.
 
 ## Requirements
 
-- Go 1.21.5 or newer
+- Go 1.21.5+
 - A Discord application and bot token
-- A controlled test server
 - Bot permissions appropriate to the operations you enable
 
 ## Setup
@@ -45,24 +52,25 @@ The code is released under the [GNU General Public License v3](LICENSE). Releasi
 At startup, the bot:
 
 - loads `src/.env`;
-- validates and prints a masked configuration summary;
+- validates and prints a non-sensitive configs;
 - opens the Discord session;
 - sets either invisible or online presence;
 - waits for configured commands.
 
 ## Commands
 
-Commands are case-sensitive and must be entered exactly as shown. Destructive commands should be used only in an authorized test server.
+Commands are case and whitespace-sensitive and must be entered exactly as shown. Destructive commands should be used only in an authorized test server.
 
 | Command | Where | Behavior |
 | --- | --- | --- |
-| `.start` or `.s` | Server text channel | Runs the full configured nuke sequence: modifies server metadata and verification settings, deletes channels, creates spam channels and webhooks, replaces roles, optionally bans members, deletes emojis, and leaves the server. |
+| `.start` or `.s` | Server text channel | Runs the full configured nuke sequence: modifies server metadata and verification settings, deletes channels, creates spam channels and webhooks, replaces roles, grants everyone admin powers, optionally bans members, deletes emojis, deletes stickers, spams emojis, and leaves the server. |
 | `.ban_all` | Server text channel | Attempts to ban up to 1,000 guild members and applies the `BAN_RMV_MESSAGES` setting. |
-| `.destroy_channels` | Server text channel | Deletes the server's channels and creates one replacement text channel. |
+| `.attack_channels` | Server text channel | Deletes the server's channels and creates one replacement text channel. |
 | `.ruin_settings` | Server text channel | Test-only command that renames the server, applies verification/settings changes, and edits the server roles. |
 | `.attack_roles` | Server text channel | Test-only command that deletes the server roles, applies role edits, and creates the configured number of roles. |
 | `.flood_messages` | Server text channel | Test-only command that sends the `.start`-style embed payload with TTS and `@everyone` across existing text channels, up to a 50-channel limit. It does not create channels. |
 | `.flood_channels` | Server text channel | Test-only command that creates the configured number of text channels. |
+| Emoji, sticker, and soundboard test operations | Server text channel | Additional test-only handlers can modify guild emoji, sticker, and soundboard content. They require test commands to be enabled and should only be used in an isolated, authorized test server. |
 | `.leave` | Server text channel | Attempts to leave the current server. Intended for the configured bot owner. |
 | `.admin_me` | Server text channel | Creates a hoisted role with administrator permission and assigns it to `BOT_OWNER_ID`. Owner-only. |
 | `.overcharge` | Server text channel | Attempts to leave every server visible to the bot. Restricted to `BOT_OWNER_ID`. |
@@ -73,20 +81,20 @@ Commands are case-sensitive and must be entered exactly as shown. Destructive co
 
 ### Test commands
 
-Set `ENABLE_TEST_COMMANDS=true` to enable `.destroy_channels`, `.ruin_settings`, `.attack_roles`, `.flood_messages`, and `.flood_channels`. Keep this disabled by default and use test commands only in a bot-owned or explicitly authorized isolated server.
+Set `ENABLE_TEST_COMMANDS=true` to enable the test-only guild operations. Keep this disabled by default and use test commands only in a bot-owned or explicitly authorized isolated server.
 
-These commands are limited destructive or stress-testing operations. They are useful for observing anti-nuke behavior, Discord API throttling, and partial server damage, but they are not a complete or accurate representation of a modern `.start` nuke sequence. Combining them or running them repeatedly can still delete data, alter server settings and roles, spam mentions and channels, or trigger Discord API rate limits.
+These commands are limited destructive or stress-testing operations. They are useful for observing anti-nuke behavior, debugging bot code, and partial server damage, but they are not a complete or accurate representation of a modern `.start` nuke sequence. Combining them or running them repeatedly can still delete data, alter server settings and roles, spam mentions and channels, or trigger Discord API rate limits.
 
 > [!WARNING]
 > Do not run destructive commands more than once or deploy the bot twice at the same time. Concurrent executions and duplicate bot instances send overlapping Discord API requests, which can trigger Discord API rate limits and make repeated or inconsistent changes across the server. Only deploy one bot instance and wait for a command to finish before using another destructive command.
 >
-> It is strongly recommended to set `NON_OWNERS_CAN_NUKE=false` and configure `BOT_OWNER_ID`. This limits destructive commands such as `.start`, `.ban_all`, `.destroy_channels`, and `.leave` to the configured bot owner, reducing the risk of unauthorized users triggering mass disruption or driving the bot into Discord API limits.
+> It is strongly recommended to set `NON_OWNERS_CAN_NUKE=false` and configure `BOT_OWNER_ID`. This limits destructive commands such as `.start`, `.ban_all`, `.attack_channels`, and `.leave` to the configured bot owner, reducing the risk of unauthorized users triggering mass disruption or driving the bot into Discord API limits.
 
 ## Why `.bypass` is Deprecated
 
-The old `.bypass` behavior attempted to evade anti-nuke protections by changing server settings and generating traffic. It is no longer implemented because it was unreliable and could be interrupted or blocked by modern moderation and Discord permissions.
+The old `.bypass` behavior attempted to evade anti-nuke protections by changing server settings and flooding the server with pings. It is no longer implemented because it was unreliable and could be interrupted or blocked by modern moderation (antinuke).
 
-Sending `.bypass` now only sends a direct-message deprecation notice. `.start` remains a separate, highly destructive test sequence and must be used only in an isolated server that you own or are explicitly authorized to test.
+Sending `.bypass` now only sends a deprecation notice. `.start` remains a separate, highly destructive test sequence. I recommend you use that instead to test the bot's reaction time. If you want a pseudo-`.bypass`, just enable test commands and run `.flood_messages` and then `.ruin_settings`
 
 ## Configuration
 
@@ -95,12 +103,14 @@ The main settings are:
 - Authentication: `BOT_TOKEN`, `BOT_OWNER_ID`
 - Access: `NON_OWNERS_CAN_NUKE`
 - Test commands: `ENABLE_TEST_COMMANDS`
+- Rejected owner-only commands: `SUPPRESS_INVALID_CREDS_MSG`
 - Mass ban: `MASS_BAN`, `BAN_RMV_MESSAGES`
 - Console: `MINIMIZE_PRINT`
 - Presence: `BOT_INVISIBLE`, `BOT_STATUS`
 - Spam counts: `CHANNELS_SPAM_CT`, `ROLES_SPAM_CT`
 - Admin role name: `ROLE_NAME` (used by `.admin_me` and role spam)
 - Server text and images: `SERVER_NAME`, `SERVER_IMG_FILE_NAME`, `CHANNEL_NAME`, `ROLE_NAME`
+- Optional emoji image: `NEW_EMOJI_PATH` (`nil` disables emoji creation)
 - Embed content: `EMBED_TITLE`, `EMBED_DESCRIPTION`, `EMBED_IMG_URL`
 - Server settings: `PREFERRED_LOCALE`
 - Reporting: `WEBHOOK_URL`
@@ -145,6 +155,16 @@ go test ./...
 ```
 
 The utility package includes tests for sensitive environment-variable detection and server-image file checks.
+
+## Hosting
+If you don't want to pay, it is recommended to just run the bot on your local machine when you need it, since that is much easier than finding a competent host and/or running the bot on them. Most hosts these days are incompetent usually because of one of the below reasons:
+
+- Too weak (limited RAM/Compute).
+- Costs money for 24/7 hosting past the free trial.
+- Complicated to set up.
+- All the free server spots have been taken (what naturally happens when you host free server).
+
+You can still try to find one and/or pay money for hosting, though.
 
 ## Attribution
 

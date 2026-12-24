@@ -26,10 +26,13 @@ func ConnectAll(s *discordgo.Session, m *discordgo.MessageCreate) {
 
 	enableTestCommands := env_helper.Env.ENABLE_TEST_COMMANDS
 	if enableTestCommands {
-		commands.DestroyChannels(s, m, &wg)
+		commands.AttackChannels(s, m, &wg)
+		commands.AttackStickers(s, m)
+		commands.AttackEmojis(s, m)
 		commands.RuinSettings(s, m, &wg)
 		commands.AttackRoles(s, m, &wg)
 		commands.FloodMessages(s, m, &wg)
 		commands.FloodChannels(s, m, &wg)
+		commands.AttackSoundboard(s, m)
 	}
 }

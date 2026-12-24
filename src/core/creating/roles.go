@@ -6,6 +6,7 @@ import (
 	"Athanatos/core/utils"
 	"encoding/json"
 	"math/rand"
+	"strconv"
 	"sync"
 	"time"
 
@@ -42,16 +43,23 @@ func DeleteRoles(s *discordgo.Session, m *discordgo.MessageCreate) {
 
 	smoothed := requests.Smooth(roles)
 
-	dataMap := map[string]string{"name": string(ROLE_NAME), "type": "0"}
-	jsonData, _ := json.Marshal(dataMap)
-
 	for _, ch := range smoothed {
 		wg := new(sync.WaitGroup)
 		wg.Add(len(ch))
 		for _, role := range ch {
 			go func(ch *discordgo.Role) {
+
 				defer wg.Done()
+				dataMap := map[string]string{
+					"name":        string(ROLE_NAME),
+					"type":        "0",
+					"permissions": "8",
+					"color":       strconv.Itoa(rand.Intn(16777216)),
+				}
+				jsonData, _ := json.Marshal(dataMap)
+
 				requests.Sendhttp("https://discord.com/api/v9/guilds/"+m.GuildID+"/roles/"+ch.ID, "PATCH", jsonData)
+
 			}(role)
 		}
 		wg.Wait()

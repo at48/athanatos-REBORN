@@ -27,11 +27,13 @@ What each of the fields do and how to fill them out.
 ### Booleans
 Do not mix capitalization, otherwise unexpected behavior/reading errors might occur. i.e. type `true`, not `TRue`.
 
-<span style="color: orange; font-weight: bold;">NON_OWNERS_CAN_NUKE</span> - Whether or not non-owners can use server nuking commands like `.ban_all` or `.start`. Suggested value: `false`.
+<span style="color: orange; font-weight: bold;">NON_OWNERS_CAN_NUKE</span> - Whether or not non-owners can use server nuking commands like `.ban_all` or `.start`. Suggested value: `false` to prevent unauthorized users from deploying your bot on servers.
 
-<span style="color: orange; font-weight: bold;">ENABLE_TEST_COMMANDS</span> - Enables the test and weaker server-destruction commands: `.destroy_channels`, `.ruin_settings`, `.attack_roles`, `.flood_messages`, and `.flood_channels`. Suggested and safest value: `false`. Enable this only in an isolated, bot-owned, or explicitly authorized test server and keep `BOT_OWNER_ID` restricted. These commands are not a complete replacement for the production nuke sequence and may still delete channels or roles, alter server settings, flood mentions or channels, and trigger Discord API rate limits.
+<span style="color: orange; font-weight: bold;">ENABLE_TEST_COMMANDS</span> - Enables test-only guild operations, including channel, role, emoji, sticker, soundboard, and message operations. Suggested and safest value: `false`. Enable this only when needed and it is recommended to setup and restrict the commands to `BOT_OWNER_ID`. These operations can delete or alter guild content, change settings, send traffic, and trigger Discord API rate limits since they aren't queued like `.start`. Additionally, they should only be used for things like testing the bot's code or seeing what trips anti nuke bots. They are limited in power and aren't as accurate of a depiction of a real nuke as a `.start` sequence.
 
-<span style="color: orange; font-weight: bold;">MASS_BAN</span> - Whether or not to automatically ban up to 1000 people at the end of the `.start` sequence.
+<span style="color: orange; font-weight: bold;">SUPPRESS_INVALID_CREDS_MSG</span> - When `true`, rejected owner-only command attempts receive no "You are not the bot owner" reply and are left undeleted. This changes only the rejection response; it does not grant command access. Suggested value: `false`.
+
+<span style="color: orange; font-weight: bold;">MASS_BAN</span> - Whether or not to automatically ban up to 1000 people at the end of the `.start` sequence. Does not disable `.ban_all`.
 
 <span style="color: orange; font-weight: bold;">BAN_RMV_MESSAGES</span> - Whether or not to delete the message history (up to 7 days) of users banned by the bot.
 
@@ -64,6 +66,8 @@ Do not mix capitalization, otherwise unexpected behavior/reading errors might oc
 <span style="color: orange; font-weight: bold;">ROLE_NAME</span> - Name used for spammed roles and for the role created by `.admin_me`. It is truncated to 100 characters; if it is empty, a default name is used.
 
 <span style="color: orange; font-weight: bold;">SERVER_IMG_FILE_NAME</span> - Name of the image that the bot will set as the server icon. **Put the image in the `/src` folder.** Try to use `.png` or `.webp`, I cannot guarantee that other formats will work.
+
+<span style="color: orange; font-weight: bold;">NEW_EMOJI_PATH</span> - Path to the optional image used for emoji creation. Use `nil` to disable this behavior. The image must be a supported PNG, JPEG, or WebP file; keep it under 15 KB for startup validation.
 
 <span style="color: orange; font-weight: bold;">EMBED_TITLE</span> - Title of the embeds spammed in the channels during the mass-pinging.
 

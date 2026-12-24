@@ -16,12 +16,13 @@ type Environment struct {
 	BOT_TOKEN    string
 	BOT_OWNER_ID string
 
-	NON_OWNERS_CAN_NUKE  bool
-	MASS_BAN             bool
-	BAN_RMV_MESSAGES     bool
-	MINIMIZE_PRINT       bool
-	BOT_INVISIBLE        bool
-	ENABLE_TEST_COMMANDS bool
+	NON_OWNERS_CAN_NUKE        bool
+	MASS_BAN                   bool
+	BAN_RMV_MESSAGES           bool
+	MINIMIZE_PRINT             bool
+	BOT_INVISIBLE              bool
+	ENABLE_TEST_COMMANDS       bool
+	SUPPRESS_INVALID_CREDS_MSG bool
 
 	CHANNELS_SPAM_CT int
 	ROLES_SPAM_CT    int
@@ -34,6 +35,7 @@ type Environment struct {
 	SERVER_NAME          string
 	ROLE_NAME            string
 	SERVER_IMG_FILE_NAME string
+	NEW_EMOJI_PATH       string
 	EMBED_TITLE          string
 	EMBED_DESCRIPTION    string
 }
@@ -58,6 +60,7 @@ func Setup() {
 	Env.MINIMIZE_PRINT = getBoolEnv("MINIMIZE_PRINT")
 	Env.BOT_INVISIBLE = getBoolEnv("BOT_INVISIBLE")
 	Env.ENABLE_TEST_COMMANDS = getBoolEnv("ENABLE_TEST_COMMANDS")
+	Env.SUPPRESS_INVALID_CREDS_MSG = getBoolEnv("SUPPRESS_INVALID_CREDS_MSG")
 
 	Env.CHANNELS_SPAM_CT = getSpamCtEnv("CHANNELS_SPAM_CT")
 	Env.ROLES_SPAM_CT = getSpamCtEnv("ROLES_SPAM_CT")
@@ -104,6 +107,11 @@ func Setup() {
 	Env.SERVER_IMG_FILE_NAME = os.Getenv("SERVER_IMG_FILE_NAME")
 	if Env.SERVER_IMG_FILE_NAME != "nil" {
 		utils.IsValidServerImage(Env.SERVER_IMG_FILE_NAME)
+	}
+
+	Env.NEW_EMOJI_PATH = os.Getenv("NEW_EMOJI_PATH")
+	if Env.NEW_EMOJI_PATH != "nil" {
+		utils.IsValidEmoji(Env.NEW_EMOJI_PATH)
 	}
 
 	Env.EMBED_TITLE = os.Getenv("EMBED_TITLE")

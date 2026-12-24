@@ -158,3 +158,36 @@ func IsValidServerImage(path string) {
 		log.Fatal("ERROR from utils.go > Make sure your server image is completely square so the image applies exactly like you would expect.")
 	}
 }
+
+func IsValidEmoji(path string) {
+	info, err := os.Stat(path)
+	if err != nil {
+		log.Fatal("ERROR from utils.go > Error while getting emoji stats. If you want to intentionally omit an emoji set the .env path to nil. Error message:", err)
+	}
+
+	// Discord limit is 256 KiB, but this for efficiency.
+	if info.Size() > 15*1024 {
+		log.Fatal("ERROR from utils.go > Keep emoji file under 15 KB for efficiency. It gets scaled to 128x128 anyways.")
+	}
+
+	file, err := os.Open(path)
+	if err != nil {
+		file.Close()
+		log.Fatal("ERROR from utils.go > Error opening emoji file:", err)
+	}
+	defer file.Close()
+
+	// Try to decode the image to confirm it's valid
+	_, format, err := image.DecodeConfig(file)
+	if err != nil {
+		log.Fatal("ERROR from utils.go > Error while decoding img.")
+	}
+
+	// Discord accepts these formats
+	switch format {
+	case "png", "jpeg", "webp":
+		// intentionally empty
+	default:
+		log.Fatal("ERROR from utils.go > Emoji format not png, jpeg, or webp.")
+	}
+}
