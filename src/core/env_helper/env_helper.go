@@ -52,6 +52,13 @@ func Setup() {
 		BOT_TOKEN:    os.Getenv("BOT_TOKEN"),
 		BOT_OWNER_ID: os.Getenv("BOT_OWNER_ID"),
 	}
+	_, e := strconv.Atoi(Env.BOT_OWNER_ID)
+	if len(Env.BOT_OWNER_ID) < 17 || len(Env.BOT_OWNER_ID) > 19 {
+		log.Fatal("ERROR from env_helper.go > BOT_OWNER_ID length looks off. Make sure it is a User ID.")
+	}
+	if e != nil {
+		log.Fatal("ERROR from env_helper.go > BOT_OWNER_ID does not appear to be an integer. Please make sure it only consists of numeric characters.")
+	}
 
 	Env.NON_OWNERS_CAN_NUKE = getBoolEnv("NON_OWNERS_CAN_NUKE")
 	Env.MASS_BAN = getBoolEnv("MASS_BAN")

@@ -1,74 +1,184 @@
-# .env File Usage and Documentation
-The `.env` file stores configuration, authentication tokens, and other settings.
-This document provides a tutorial on how to set the variables, what they do, how to avoid common isuses, and more.
+# Environment Configuration
 
-**Create a copy of `src/.env.example`, rename the copy to `src/.env`, and keep it named exactly `.env`.**
+Configuration should be stored in `src/.env`. Copy `src/.env.example` and name the copy exactly `.env`.
 
-## Cool things to look out for
-- Don't commit the `.env` file with your secrets, and especially don't commit it to a GitHub repository.
-- Don't put trailing or leading spaces for values in quotation marks. Good: "true", bad: " true"
-- Use all lowercase for boolean values. Good: "true", "false", bad: "TRuE", "FALse".
-- Don't make typos.
-- Don't forget to fill out certain fields
-- Read the console to verify things are fine, please.
+The application uses `godotenv.Overload`, then reads all values with `os.Getenv`.
+Booleans and integers are parsed at startup. Invalid required values cause the
+process to exit.
 
-## To fill out the file:
-Open a text/code editor like VSCode or Notepad and change the values (i.e. the stuff to the right of the equal signs) to your desired configs, token, and User ID.
+> [!WARNING]
+> Never commit `.env` or share `BOT_TOKEN` or `WEBHOOK_URL`. Reset a token or webhook immediately if it has been exposed or committed.
 
-# Documentation
-What each of the fields do and how to fill them out.
-## Authentication Variables
-<span style="color: orange; font-weight: bold;">BOT_TOKEN</span> - Your bot token, duh.
+## Setup
 
-<span style="color: orange; font-weight: bold;">BOT_OWNER_ID</span> - Bot owner ID. The user with this ID will be able to use certain commands like `.leave` or the destructive commands, if configured to not allow non-owners.
+1. Open powershell in the project directory, and run:
 
-## Configs
+   ```powershell
+   Copy-Item src\.env.example src\.env
+   ```
 
-### Booleans
-Do not mix capitalization, otherwise unexpected behavior/reading errors might occur. i.e. type `true`, not `TRue`.
+2. Edit `src/.env` in your favorite text/code editor.
+3. Run `go run .` in the src directory:
 
-<span style="color: orange; font-weight: bold;">NON_OWNERS_CAN_NUKE</span> - Whether or not non-owners can use server nuking commands like `.ban_all` or `.start`. Suggested value: `false` to prevent unauthorized users from deploying your bot on servers.
+   ```powershell
+   cd src
+   go run .
+   ```
 
-<span style="color: orange; font-weight: bold;">ENABLE_TEST_COMMANDS</span> - Enables test-only guild operations, including channel, role, emoji, sticker, soundboard, and message operations. Suggested and safest value: `false`. Enable this only when needed and it is recommended to setup and restrict the commands to `BOT_OWNER_ID`. These operations can delete or alter guild content, change settings, send traffic, and trigger Discord API rate limits since they aren't queued like `.start`. Additionally, they should only be used for things like testing the bot's code or seeing what trips anti nuke bots. They are limited in power and aren't as accurate of a depiction of a real nuke as a `.start` sequence.
+Do not add quotes around the variable names or comments after values.
+`strconv.ParseBool` accepts Go boolean forms, but the project convention and
+startup guidance require lowercase `true` or `false` values.
 
-<span style="color: orange; font-weight: bold;">SUPPRESS_INVALID_CREDS_MSG</span> - When `true`, rejected owner-only command attempts receive no "You are not the bot owner" reply and are left undeleted. This changes only the rejection response; it does not grant command access. Suggested value: `false`.
+## Authentication
 
-<span style="color: orange; font-weight: bold;">MASS_BAN</span> - Whether or not to automatically ban up to 1000 people at the end of the `.start` sequence. Does not disable `.ban_all`.
+| Variable | Type | Default/template | Notes |
+| --- | --- | --- | --- |
+| `BOT_TOKEN` | string | required | Discord bot token. It is masked as 32 stars in startup output and used in the bot authorization header. |
+| `BOT_OWNER_ID` | string | required | Discord user ID of the owner. Used by owner-only commands and shared access checks. |
 
-<span style="color: orange; font-weight: bold;">BAN_RMV_MESSAGES</span> - Whether or not to delete the message history (up to 7 days) of users banned by the bot.
+`BOT_OWNER_ID` must be the numeric Discord snowflake as a string. BOT owner checks
+compare it directly with the message author's ID.
 
-<span style="color: orange; font-weight: bold;">MINIMIZE_PRINT</span> - Whether or not to minimize the content printed in the console.
+## Access and safety
 
-<span style="color: orange; font-weight: bold;">BOT_INVISIBLE</span> - Whether or not the bot will be invisible (i.e. appear offline to others). If set to true, the bot will appear as offline/inactive. This has no effect on the bot's destructive capabilities, and commands like `.start` will still work like normal. NOTE: Bot status will NOT be shown if this is set to true; invisibility suppresses them.
+| Variable | Type | Default/template | Notes |
+| --- | --- | --- | --- |
+| `NON_OWNERS_CAN_NUKE` | boolean | `false` | When `true`, `.start`, `.ban_all`, and test handlers using the shared access check may be used by non-owners. When `false`, those commands require `BOT_OWNER_ID`. |
+| `ENABLE_TEST_COMMANDS` | boolean | `false` | Registers test-only guild handlers. Keep it disabled outside isolated, explicitly authorized test servers. |
+| `SUPPRESS_INVALID_CREDS_MSG` | boolean | `false` | For shared owner checks, `true` suppresses the visible rejection and leaves rejected command messages undeleted. It does not grant access. |
+| `MASS_BAN` | boolean | `true` | When `true`, `.start` invokes the member-ban phase. It does not disable `.ban_all`. |
+| `BAN_RMV_MESSAGES` | boolean | `true` | Adds Discord's message-history removal setting to ban requests. It is used for `.start` and `.ban_all`. |
 
----
-### Integers
-**DO NOT TAMPER WITH THE CLAMPS.** Discord heavily throttles your token past 50 requests per second.
+Additional hard owner-only commands are `.admin_me`, `.leave`, `.overcharge`,
+`.attack_emojis`, and `.attack_stickers`. These checks do not depend on
+`NON_OWNERS_CAN_NUKE`.
 
-<span style="color: orange; font-weight: bold;">ROLES_SPAM_CT</span> - How many roles to flood the server with in the `.start` command sequence. This value is clamped from 1 to 50. Suggested value: 25+
+## Startup and presence
 
-<span style="color: orange; font-weight: bold;">CHANNELS_SPAM_CT</span> - How many channels to create in `.start` and `.flood_channels`. This value is clamped from 1 to 50. Suggested value: 25+. `.flood_messages` does not create channels; it uses existing text channels and is limited to 50 channels.
+| Variable | Type | Default/template | Notes |
+| --- | --- | --- | --- |
+| `MINIMIZE_PRINT` | boolean | `false` | Suppresses the ASCII banner and many numbered progress messages. Startup configuration is still printed. |
+| `BOT_INVISIBLE` | boolean | `false` | When `true`, sets Discord presence to invisible and does not set activity text. Otherwise, the bot is online and uses `BOT_STATUS` as streaming-style activity text. |
+| `BOT_STATUS` | string | `.start to initiate / Athanatos REBORN` | Activity name; Discord's maximum is 128 characters. |
 
----
-### Strings
-<span style="color: orange; font-weight: bold;">WEBHOOK_URL</span> - The bot can post information to a Discord webhook after a nuke. Put the full link for a Discord webhook integration for a channel where bot activity reports should be posted. You can make one by opening your server and going to **Integrations > Webhooks > New Webhook**. KEEP THE URL SECRET. It contains a sensitive token.
+## Counts
 
-<span style="color: orange; font-weight: bold;">EMBED_IMG_URL</span> - Image hosted on the provided URL will be displayed on the embed the bot spams while nuking.
+| Variable | Type | Default/template | Notes |
+| --- | --- | --- | --- |
+| `CHANNELS_SPAM_CT` | integer | `50` | Used by `.start` and `.flood_channels`. Clamped to 1-50. |
+| `ROLES_SPAM_CT` | integer | `50` | Used by `.start` and `.attack_roles`. Clamped to 1-50. |
 
-<span style="color: orange; font-weight: bold;">PREFERRED_LOCALE</span> - Preferred locale to set during a test server configuration sequence. Discord locale codes are used. Invalid values fall back to Greek (`el`) according to the current startup validation behavior.
+Counts must contain only an integer. The startup parser exits for non-integer
+input. Values outside 1-50 are clamped to the nearest supported bound.
 
-<span style="color: orange; font-weight: bold;">BOT_STATUS</span> - What the bot will set its status to (the status is the little text field displayed next to the bot's name on the users list).
+Discord API limits and rate limits still apply. A 50 count does not guarantee
+that all requests complete.
 
-<span style="color: orange; font-weight: bold;">CHANNEL_NAME</span> - What the spammed channel's names are (note: incompatible characters will be removed by Discord. For the spam to work, make sure there is at least one valid character in the name).
+## Guild and embed text
 
-<span style="color: orange; font-weight: bold;">SERVER_NAME</span> - What to set the server name as during a nuke. For maximum destruction, put a character not on a standard keyboard to make deleting the server, which requires typing the name of it, one more annoying.
+| Variable | Type | Default/template | Notes |
+| --- | --- | --- | --- |
+| `SERVER_NAME` | string | `★ Athanatos REBORN` | New guild name used by `.start` and `.ruin_settings`. Must be 2-100 characters. |
+| `CHANNEL_NAME` | string | `> Athanatos REBORN <` | Name used for replacement and flood channels. Must be non-empty and at most 100 characters. |
+| `ROLE_NAME` | string | `⚔ Athanatos REBORN` | Used for `.admin_me`, role edits, and role spam. Must be non-empty and at most 100 characters. |
+| `EMBED_TITLE` | string | project-specific text | Spam embed title. Maximum 256 characters. |
+| `EMBED_DESCRIPTION` | string | project-specific text | Spam embed description. Maximum 4096 characters. |
+| `EMBED_IMG_URL` | string | GitHub raw image URL | Image URL included in message payloads. An empty or inaccessible URL may prevent an embed image from rendering. |
+| `PREFERRED_LOCALE` | string | `el` (Greek) | Discord guild locale used by settings changes. It must be a supported Discord locale code or startup exits. |
 
-<span style="color: orange; font-weight: bold;">ROLE_NAME</span> - Name used for spammed roles and for the role created by `.admin_me`. It is truncated to 100 characters; if it is empty, a default name is used.
+Supported locale codes include:
 
-<span style="color: orange; font-weight: bold;">SERVER_IMG_FILE_NAME</span> - Name of the image that the bot will set as the server icon. **Put the image in the `/src` folder.** Try to use `.png` or `.webp`, I cannot guarantee that other formats will work.
+`bg`, `cs`, `da`, `de`, `el`, `en-GB`, `en-US`, `es-419`, `es-ES`, `fi`,
+`fr`, `hi`, `hr`, `hu`, `id`, `it`, `ja`, `ko`, `lt`, `nl`, `no`, `pl`,
+`pt-BR`, `ro`, `ru`, `sv-SE`, `th`, `tr`, `uk`, `vi`, `zh-CN`, `zh-TW`.
 
-<span style="color: orange; font-weight: bold;">NEW_EMOJI_PATH</span> - Path to the optional image used for emoji creation. Use `nil` to disable this behavior. The image must be a supported PNG, JPEG, or WebP file; keep it under 15 KB for startup validation.
+Discord may remove unsupported characters or reject malformed channel names.
 
-<span style="color: orange; font-weight: bold;">EMBED_TITLE</span> - Title of the embeds spammed in the channels during the mass-pinging.
+## Images
 
-<span style="color: orange; font-weight: bold;">EMBED_DESCRIPTION</span> - Content of the embeds spammed in the channels during the mass-pinging.
+| Variable | Type | Default/template | Notes |
+| --- | --- | --- | --- |
+| `SERVER_IMG_FILE_NAME` | path or `nil` | `athanatos-REBORN.png` | Relative path is resolved from the process working directory. The file must decode as PNG, JPEG, or WebP, be square, and be no larger than 8 MB. |
+| `NEW_EMOJI_PATH` | path or `nil` | `athanatos-reborn-128x128-emoji.png` | Optional emoji source file. Startup validation is skipped for `nil`; otherwise the file must decode and be 15 KB or smaller in startup validation. Runtime emoji creation rejects files over 256 KB. |
+
+Set either image variable to exactly `nil` to disable that startup image validation.
+For emoji creation, `nil` also prevents `.start` and `.attack_emojis` from creating
+new emojis.
+
+The server-image implementation reads `SERVER_IMG_FILE_NAME` during guild rename.
+Keep the file in `src/` when running from `src/`. It is not a URL setting.
+
+## Reporting
+
+| Variable | Type | Default/template | Notes |
+| --- | --- | --- | --- |
+| `WEBHOOK_URL` | URL or empty | empty | Discord webhook URL used after `.start` begins and for its reporting payload. It is masked in startup output. |
+
+You can create a webhook in the Discord channel settings under
+**Integrations > Webhooks**. Keep the complete URL secret. It contains a sensitive token.
+
+If `WEBHOOK_URL` is empty, webhook reporting calls still receive an empty URL.
+Prefer a dedicated private reporting channel and a webhook created for that
+channel.
+
+## Example
+
+The sanitized template is [src/.env.example](src/.env.example):
+
+```dotenv
+BOT_TOKEN="YOUR_BOT_TOKEN"
+BOT_OWNER_ID="YOUR_DISCORD_USER_ID"
+
+NON_OWNERS_CAN_NUKE="false"
+MASS_BAN="true"
+BAN_RMV_MESSAGES="true"
+MINIMIZE_PRINT="false"
+BOT_INVISIBLE="false"
+ENABLE_TEST_COMMANDS="false"
+SUPPRESS_INVALID_CREDS_MSG="false"
+
+ROLES_SPAM_CT="50"
+CHANNELS_SPAM_CT="50"
+
+WEBHOOK_URL=""
+EMBED_IMG_URL="https://example.com/athanatos.png"
+PREFERRED_LOCALE="el"
+BOT_STATUS=".start to initiate / Athanatos REBORN"
+
+CHANNEL_NAME="> Athanatos REBORN <"
+SERVER_NAME="★ Athanatos REBORN"
+ROLE_NAME="⚔ Athanatos REBORN"
+
+SERVER_IMG_FILE_NAME="athanatos-REBORN.png"
+NEW_EMOJI_PATH="athanatos-reborn-128x128-emoji.png"
+
+EMBED_TITLE="This server has been nuked by Athanatos REBORN"
+EMBED_DESCRIPTION="Athanatos REBORN test payload"
+```
+
+## Troubleshooting
+
+**Startup says the `.env` file could not be loaded**
+
+- Confirm the file is named exactly `.env`.
+- Confirm it is in `src/` or in the executable/container working directory.
+- Confirm every boolean and integer is unquoted or quoted consistently with no
+  leading or trailing spaces inside the value.
+
+**Startup reports a boolean parsing error**
+
+Use lowercase `true` or `false` for every boolean variable.
+
+**Startup reports an invalid locale**
+
+Use one of the locale codes listed above. The code does not silently fall back.
+
+**Startup cannot open an image**
+
+- Use a path relative to the working directory.
+- Set the value to `nil` if the image should be omitted.
+- Confirm PNG/JPEG/WebP format, server-icon squareness and 8 MB maximum, or emoji startup size and format requirements.
+
+**`BOT_OWNER_ID` is rejected**
+
+Copy the numeric Discord user ID. Do not use a username or display name. Discord Developer Mode can be used to copy a user's ID.
