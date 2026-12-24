@@ -1,0 +1,36 @@
+# Discord Language Code Reference
+
+| Code     | Language                |
+| -------- | ----------------------- |
+| `bg`     | Bulgarian               |
+| `cs`     | Czech                   |
+| `da`     | Danish                  |
+| `de`     | German                  |
+| `el`     | Greek                   |
+| `en-GB`  | English (UK)            |
+| `en-US`  | English (US)            |
+| `es-419` | Spanish (Latin America) |
+| `es-ES`  | Spanish (Spain)         |
+| `fi`     | Finnish                 |
+| `fr`     | French                  |
+| `hi`     | Hindi                   |
+| `hr`     | Croatian                |
+| `hu`     | Hungarian               |
+| `id`     | Indonesian              |
+| `it`     | Italian                 |
+| `ja`     | Japanese                |
+| `ko`     | Korean                  |
+| `lt`     | Lithuanian              |
+| `nl`     | Dutch                   |
+| `no`     | Norwegian               |
+| `pl`     | Polish                  |
+| `pt-BR`  | Portuguese (Brazil)     |
+| `ro`     | Romanian                |
+| `ru`     | Russian                 |
+| `sv-SE`  | Swedish                 |
+| `th`     | Thai                    |
+| `tr`     | Turkish                 |
+| `uk`     | Ukrainian               |
+| `vi`     | Vietnamese              |
+| `zh-CN`  | Chinese (Simplified)    |
+| `zh-TW`  | Chinese (Traditional)   |

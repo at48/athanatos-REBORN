@@ -137,8 +137,8 @@ func IsValidServerImage(path string) {
 		log.Fatal("ERROR from utils.go > Some error occured while getting file stats:", err)
 	}
 
-	if info.Size() > 8*1024*1024 {
-		log.Fatal("ERROR from utils.go > Make sure server image size is LESS than 8 MB")
+	if info.Size() > 48*1024 {
+		log.Fatal("ERROR from utils.go > It is strongly recommended to keep server images smaller than 48 KB. Discord downscales them to 512x512 anyways so there's no point in larger files.")
 	}
 
 	defer file.Close()

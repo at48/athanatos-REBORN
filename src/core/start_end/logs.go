@@ -8,7 +8,6 @@ import (
 	"fmt"
 
 	"github.com/bwmarrin/discordgo"
-	"github.com/joho/godotenv"
 )
 
 func Logs(s *discordgo.Session, m *discordgo.MessageCreate) {
@@ -19,7 +18,6 @@ func Logs(s *discordgo.Session, m *discordgo.MessageCreate) {
 		return
 	}
 
-	godotenv.Load()
 	EMBED_IMG_URL := env_helper.Env.EMBED_IMG_URL
 	WEBHOOK_URL := env_helper.Env.WEBHOOK_URL
 
@@ -65,7 +63,6 @@ func LogsAlert(s *discordgo.Session, m *discordgo.MessageCreate) {
 		return
 	}
 
-	godotenv.Load()
 	WEBHOOK_URL := env_helper.Env.WEBHOOK_URL
 
 	embed := discordgo.MessageEmbed{
@@ -96,7 +93,6 @@ func InviteCreate(s *discordgo.Session, m *discordgo.MessageCreate) {
 		return
 	}
 
-	godotenv.Load()
 	WEBHOOK_URL := env_helper.Env.WEBHOOK_URL
 
 	invite, err := s.ChannelInviteCreate(channel.ID, discordgo.Invite{})

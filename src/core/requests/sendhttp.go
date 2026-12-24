@@ -5,12 +5,10 @@ import (
 	"bytes"
 	"io"
 	"net/http"
-
-	"github.com/joho/godotenv"
 )
 
 func Sendhttp(url string, method string, data []byte) string {
-	godotenv.Load()
+
 	TOKEN := env_helper.Env.BOT_TOKEN
 	client := &http.Client{}
 

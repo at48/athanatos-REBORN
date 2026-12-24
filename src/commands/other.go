@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/bwmarrin/discordgo"
-	"github.com/joho/godotenv"
 )
 
 func rejectUnauthorized(s *discordgo.Session, m *discordgo.MessageCreate, allowNonOwners, deleteCommandOnFailure bool) bool {
@@ -105,8 +104,6 @@ func BanAll(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup
 	if m.Author.ID == s.State.User.ID {
 		return
 	}
-
-	godotenv.Load()
 
 	NON_OWNERS_CAN_NUKE := env_helper.Env.NON_OWNERS_CAN_NUKE
 

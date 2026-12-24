@@ -1,13 +1,13 @@
 # Environment Configuration
 
+After recent changes, environment variables do not fall back and will error if misread, out of range, or not intentionally specified to not be provided. This is to prevent unintentional behavior from value clamps and typos, such as `" true"` or `"yes"` parsing to `false`.
+
 Configuration should be stored in `src/.env`. Copy `src/.env.example` and name the copy exactly `.env`.
 
-The application uses `godotenv.Overload`, then reads all values with `os.Getenv`.
-Booleans and integers are parsed at startup. Invalid required values cause the
-process to exit.
+The application uses `godotenv.Overload`, then reads all values with `os.Getenv`. They are handled by a struct in `env_helper/env_helper.go` and all the values are loaded, pasred, set, checked for errors, and printed before any nuking is done.
 
 > [!WARNING]
-> Never commit `.env` or share `BOT_TOKEN` or `WEBHOOK_URL`. Reset a token or webhook immediately if it has been exposed or committed.
+> Never commit `.env` or share `BOT_TOKEN` or `WEBHOOK_URL`. Reset a token or webhook immediately if it has been exposed or committed; they are like passwords and people can control your bot or send messages to your webhook.
 
 ## Setup
 
@@ -26,8 +26,7 @@ process to exit.
    ```
 
 Do not add quotes around the variable names or comments after values.
-`strconv.ParseBool` accepts Go boolean forms, but the project convention and
-startup guidance require lowercase `true` or `false` values.
+`strconv.ParseBool` and the parser accepts Go boolean forms, but the project convention and startup guidance heavily recommends lowercase `true` or `false` values.
 
 ## Authentication
 
@@ -58,7 +57,7 @@ Additional hard owner-only commands are `.admin_me`, `.leave`, `.overcharge`,
 | Variable | Type | Default/template | Notes |
 | --- | --- | --- | --- |
 | `MINIMIZE_PRINT` | boolean | `false` | Suppresses the ASCII banner and many numbered progress messages. Startup configuration is still printed. |
-| `BOT_INVISIBLE` | boolean | `false` | When `true`, sets Discord presence to invisible and does not set activity text. Otherwise, the bot is online and uses `BOT_STATUS` as streaming-style activity text. |
+| `BOT_INVISIBLE` | boolean | `false` | When `true`, sets Discord presence to invisible and does not set activity text. Otherwise, the bot appears as online and uses `BOT_STATUS` as streaming-style activity text. |
 | `BOT_STATUS` | string | `.start to initiate / Athanatos REBORN` | Activity name; Discord's maximum is 128 characters. |
 
 ## Counts
@@ -69,7 +68,7 @@ Additional hard owner-only commands are `.admin_me`, `.leave`, `.overcharge`,
 | `ROLES_SPAM_CT` | integer | `50` | Used by `.start` and `.attack_roles`. Clamped to 1-50. |
 
 Counts must contain only an integer. The startup parser exits for non-integer
-input. Values outside 1-50 are clamped to the nearest supported bound.
+input. Values outside 1-50 will be rejected with an error.
 
 Discord API limits and rate limits still apply. A 50 count does not guarantee
 that all requests complete.
@@ -88,9 +87,9 @@ that all requests complete.
 
 Supported locale codes include:
 
-`bg`, `cs`, `da`, `de`, `el`, `en-GB`, `en-US`, `es-419`, `es-ES`, `fi`,
-`fr`, `hi`, `hr`, `hu`, `id`, `it`, `ja`, `ko`, `lt`, `nl`, `no`, `pl`,
-`pt-BR`, `ro`, `ru`, `sv-SE`, `th`, `tr`, `uk`, `vi`, `zh-CN`, `zh-TW`.
+`bg`, `cs`, `da`, `de`, `el`, `en-GB`, `en-US`, `es-419`, `es-ES`, `fi`, `fr`, `hi`, `hr`, `hu`, `id`, `it`, `ja`, `ko`, `lt`, `nl`, `no`, `pl`, `pt-BR`, `ro`, `ru`, `sv-SE`, `th`, `tr`, `uk`, `vi`, `zh-CN`, `zh-TW`.
+
+For more information check [DISCORD_LOCALE_REF.md](DISCORD_LOCALE_REF.md).
 
 Discord may remove unsupported characters or reject malformed channel names.
 
@@ -176,9 +175,13 @@ Use one of the locale codes listed above. The code does not silently fall back.
 **Startup cannot open an image**
 
 - Use a path relative to the working directory.
-- Set the value to `nil` if the image should be omitted.
+- Set the value to `nil` if the image is intentionally omitted.
 - Confirm PNG/JPEG/WebP format, server-icon squareness and 8 MB maximum, or emoji startup size and format requirements.
 
 **`BOT_OWNER_ID` is rejected**
 
 Copy the numeric Discord user ID. Do not use a username or display name. Discord Developer Mode can be used to copy a user's ID.
+
+**Another error occurred**
+
+Read the error message and see if that helps.

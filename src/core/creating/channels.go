@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/bwmarrin/discordgo"
-	"github.com/joho/godotenv"
 )
 
 func DeleteChannels(s *discordgo.Session, channels []*discordgo.Channel) {
@@ -39,7 +38,6 @@ func DeleteChannels(s *discordgo.Session, channels []*discordgo.Channel) {
 }
 
 func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, channels []*discordgo.Channel, username string, avatarurl string) {
-	godotenv.Load()
 
 	EMBED_DESCRIPTION := env_helper.Env.EMBED_DESCRIPTION
 	EMBED_TITLE := env_helper.Env.EMBED_TITLE
@@ -124,7 +122,6 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 }
 
 func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup, username string, avatarurl string) {
-	godotenv.Load()
 
 	CHANNEL_NAME := env_helper.Env.CHANNEL_NAME
 	EMBED_DESCRIPTION := env_helper.Env.EMBED_DESCRIPTION

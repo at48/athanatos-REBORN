@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/bwmarrin/discordgo"
-	"github.com/joho/godotenv"
 )
 
 func randomInt(min, max int) int {
@@ -20,7 +19,7 @@ func randomInt(min, max int) int {
 }
 
 func RolesSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
-	godotenv.Load()
+
 	ROLE_NAME := env_helper.Env.ROLE_NAME
 	ROLE_NAME = utils.TruncString(ROLE_NAME, 100)
 
@@ -35,7 +34,7 @@ func RolesSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 }
 
 func DeleteRoles(s *discordgo.Session, m *discordgo.MessageCreate) {
-	godotenv.Load()
+
 	ROLE_NAME := env_helper.Env.ROLE_NAME
 	ROLE_NAME = utils.TruncString(ROLE_NAME, 100)
 

@@ -6,12 +6,10 @@ import (
 	"encoding/json"
 
 	"github.com/bwmarrin/discordgo"
-	"github.com/joho/godotenv"
 )
 
 // Require phone verification to talk in the server and set the guild's `preferred_locale` to the PREFERRED_LOCALE env variable (defaults to Greek).
 func PhoneLock(m *discordgo.MessageCreate) {
-	godotenv.Load()
 	PREFERRED_LOCALE := env_helper.Env.PREFERRED_LOCALE
 
 	dataMap := map[string]any{

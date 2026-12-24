@@ -8,18 +8,20 @@ and uses [`discordgo`](https://github.com/bwmarrin/discordgo).
 
 The project is intended for controlled security testing in Discord servers that
 you own or have explicit written permission to test. Use it to assess anti-nuke
-tools, practice incident response, or develop moderation integrations.
+tools, develop moderation integrations, etc.
 
 > [!WARNING]
 > This program can delete channels, rename a server, change settings and
-> verification, replace roles, grant `@everyone` administrator access, create
-> channel and role spam, send mass mentions, delete emojis, stickers, and
-> soundboard sounds, ban members, and leave the server. Unauthorized use may
+> verification, replace roles, grant `@everyone` administrator access, spam channels, spam roles, send mass mentions, delete emojis, delete stickers, remove soundboard sounds, ban members, and leave the server. Unauthorized use may
 > violate Discord's Terms of Service and can permanently destroy server data.
 >
-> Run it only in an isolated test server that you own or are explicitly
-> authorized to test. The application does not replace Discord permissions,
-> least-privilege bot configuration, server isolation, or written authorization.
+> Run it only in an isolated test server that you own or are allowed to test.
+>
+> ### **Some ethical things this bot was made for/can be used for:**
+> - Testing anti nuke systems you are considering adding to your production server.
+> - Testing anti nuke bots you are developing.
+> - Studying Discord API/bot logic/Discordgo/the Go programming language (concurrency ooo).
+> - Demonstrating or raising awareness of Discord nukes and their danger (you could make a KILLER youtube documentary demonstrating how truly dangerous they are, or another one on how limited many modern anti nuke bots are, or...).
 
 See [CHANGES.md](CHANGES.md) for the fork summary and
 [ENV_DOCS.md](ENV_DOCS.md) for every configuration variable.

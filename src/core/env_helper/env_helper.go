@@ -160,7 +160,8 @@ func getSpamCtEnv(varName string) int {
 	v, e = utils.Clamp2(v)
 
 	if e != nil {
-		fmt.Printf("ERROR from env_helper.go > Make sure %s is between 1 and 50. It will be clamped to %v.", varName, v)
+		fmt.Printf("ERROR from env_helper.go > Make sure %s is between 1 and 50.", varName)
+		os.Exit(1)
 	}
 
 	return v
