@@ -43,22 +43,12 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 	EMBED_TITLE := env_helper.Env.EMBED_TITLE
 	EMBED_IMG_URL := env_helper.Env.EMBED_IMG_URL
 
-	if EMBED_DESCRIPTION == "" {
-		EMBED_DESCRIPTION = "```This server was unfortunately nuked by Athanatos REBORN, a modified version of the [original Athanatos bot](https://github.com/n7tr/Athanatos-Discord-Bot) made by Blood Group.\nYou can find the modified source code [here](https://github.com/at48/athanatos-reborn).```"
-	}
-	if EMBED_TITLE == "" {
-		EMBED_TITLE = "**This server has been nuked by Athanatos REBORN**"
-	}
-	if EMBED_IMG_URL == "" {
-		EMBED_IMG_URL = "https://github.com/at48/athanatos-REBORN/blob/main/src/athanatos-REBORN.png?raw=true"
-	}
-
 	guild, err := s.State.Guild(m.GuildID)
 	if err != nil {
 		fmt.Println("Error getting guild: ", err)
 		return
 	}
-
+	fmt.Println(EMBED_TITLE)
 	embed := discordgo.MessageEmbed{
 		Title:       EMBED_TITLE,
 		Description: EMBED_DESCRIPTION + "\n\n" + "> **Bot joined at: ** " + "`" + fmt.Sprint(guild.JoinedAt) + "`\n\n",
@@ -131,19 +121,6 @@ func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGro
 	CHANNEL_NAME = utils.TruncString(CHANNEL_NAME, 100)
 	EMBED_DESCRIPTION = utils.TruncString(EMBED_DESCRIPTION, 4096)
 	EMBED_TITLE = utils.TruncString(EMBED_TITLE, 256)
-
-	if EMBED_DESCRIPTION == "" {
-		EMBED_DESCRIPTION = "```This server was unfortunately nuked by Athanatos REBORN, a modified version of the [original Athanatos bot](https://github.com/n7tr/Athanatos-Discord-Bot) made by Blood Group.\nYou can find the modified source code [here](https://github.com/at48/athanatos-reborn).```"
-	}
-	if EMBED_TITLE == "" {
-		EMBED_TITLE = "**This server has been nuked by Athanatos REBORN**"
-	}
-	if EMBED_IMG_URL == "" {
-		EMBED_IMG_URL = "https://github.com/at48/athanatos-REBORN/blob/main/src/athanatos-REBORN.png?raw=true"
-	}
-	if CHANNEL_NAME == "" {
-		CHANNEL_NAME = "> Athanatos REBORN <"
-	}
 
 	guild, err := s.State.Guild(m.GuildID)
 	if err != nil {

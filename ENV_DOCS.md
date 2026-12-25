@@ -140,19 +140,21 @@ ROLES_SPAM_CT="50"
 CHANNELS_SPAM_CT="50"
 
 WEBHOOK_URL=""
-EMBED_IMG_URL="https://example.com/athanatos.png"
+EMBED_IMG_URL="https://github.com/at48/athanatos-REBORN/blob/main/src/athanatos-REBORN.png?raw=true"
+
 PREFERRED_LOCALE="el"
+
 BOT_STATUS=".start to initiate / Athanatos REBORN"
 
 CHANNEL_NAME="> Athanatos REBORN <"
 SERVER_NAME="★ Athanatos REBORN"
 ROLE_NAME="⚔ Athanatos REBORN"
 
-SERVER_IMG_FILE_NAME="athanatos-REBORN.png"
-NEW_EMOJI_PATH="athanatos-reborn-128x128-emoji.png"
+SERVER_IMG_FILE_NAME="athanatos-REBORN.webp"
+NEW_EMOJI_PATH="athanatos-reborn-128x128-emoji.webp"
 
-EMBED_TITLE="This server has been nuked by Athanatos REBORN"
-EMBED_DESCRIPTION="Athanatos REBORN test payload"
+EMBED_TITLE="**This server has been nuked by Athanatos REBORN.**"
+EMBED_DESCRIPTION="This server was unfortunately nuked by Athanatos REBORN, a modified version of the [original Athanatos bot](https://github.com/n7tr/Athanatos-Discord-Bot) made by Blood Group.\n\nYou can find the modified source code and more information on the bot [here](https://github.com/at48/athanatos-reborn).\n\nFree as in Freedom: The bot is fully open-source and licensed under the permissive [GNU GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html), forever!"
 ```
 
 ## Troubleshooting

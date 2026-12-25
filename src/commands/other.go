@@ -17,6 +17,7 @@ import (
 
 func rejectUnauthorized(s *discordgo.Session, m *discordgo.MessageCreate, allowNonOwners, deleteCommandOnFailure bool) bool {
 	if m.Author.ID == env_helper.Env.BOT_OWNER_ID || allowNonOwners {
+		s.ChannelMessageDelete(m.ChannelID, m.ID)
 		return false
 	}
 	if env_helper.Env.SUPPRESS_INVALID_CREDS_MSG {
@@ -47,8 +48,6 @@ func AdminMe(s *discordgo.Session, m *discordgo.MessageCreate) {
 	if rejectUnauthorized(s, m, false, false) {
 		return
 	}
-
-	_ = s.ChannelMessageDelete(m.ChannelID, m.ID)
 
 	roleName := env_helper.Env.ROLE_NAME
 
