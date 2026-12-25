@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"image"
@@ -32,39 +33,6 @@ func Clamp2(num int) (int, error) {
 		return 1, fmt.Errorf("Value will be clamped to 1 (MIN).")
 	}
 	return num, nil
-}
-
-// Print out a cool banner with the bot's name if minimizePrint is disabled.
-func printBanner(minimizePrint bool) {
-	if minimizePrint {
-		return
-	}
-
-	fmt.Print("" +
-		"##### ##### #   # ##### #   # ##### ##### ##### #####\n" +
-		"#   #   #   #   # #   # ##  # #   #   #   #   # #    \n" +
-		"#####   #   ##### ##### # # # #####   #   #   # #####\n" +
-		"#   #   #   #   # #   # #  ## #   #   #   #   #     #\n" +
-		"#   #   #   #   # #   # #   # #   #   #   ##### #####\n" +
-		"\n" +
-		"         ####  ##### ####  ##### ####  #   #\n" +
-		"         #   # #     #   # #   # #   # ##  #\n" +
-		"         ####  ##### ####  #   # ####  # # #\n" +
-		"         #   # #     #   # #   # #   # #  ##\n" +
-		"         #   # ##### ####  ##### #   # #   #\n",
-	)
-	fmt.Println()
-}
-
-// Print bot intro and about.
-func printIntro(minimizePrint bool) {
-	fmt.Println("\t\t\tAthanatos REBORN")
-	if !minimizePrint {
-		fmt.Println()
-		fmt.Println("A powerful Discord nuke bot written in Go, capable of tearing down a server in seconds.")
-		fmt.Println("[!] WARNING: This bot is extremely destructive. It can erase years worth of progress in under 10 seconds. Do not run maliciously or on servers you don't have permission to destroy.")
-	}
-	fmt.Println()
 }
 
 // true : 1, false : 0.
@@ -126,7 +94,8 @@ func GetBotInviteLink(sess *discordgo.Session) string {
 	return "https://discord.com/api/oauth2/authorize?client_id=" + sess.State.User.ID + "&permissions=8&scope=bot"
 }
 
-func IsValidServerImage(path string) {
+// Check if image is valid server image. Returns file's base64 encode and extension.
+func IsValidServerImage(path string) (string, string) {
 	file, err := os.Open(path)
 	if err != nil {
 		log.Fatal("ERROR from utils.go > Some error occured while opening file. \nIf you want to intentionally omit the server image, set SERVER_IMG_FILE_NAME to 'nil':", err)
@@ -137,8 +106,13 @@ func IsValidServerImage(path string) {
 		log.Fatal("ERROR from utils.go > Some error occured while getting file stats:", err)
 	}
 
-	if info.Size() > 48*1024 {
-		log.Fatal("ERROR from utils.go > It is strongly recommended to keep server images smaller than 48 KB. Discord downscales them to 512x512 anyways so there's no point in larger files.")
+	if info.Size() > 256*1024 {
+		log.Fatal("ERROR from utils.go > Keep server images smaller than 256 KB.\n" +
+			"To shrink the file: \n" +
+			"- Downscale it to 512x512; Discord downscales server icons when it gets rendered so it makes no difference if the resolution is higher.\n" +
+			"- Use WEBP files, which uses more efficient compression (note: minor visual details might be lost, but this should be extremely minor for a tiny Discord icon).\n" +
+			"- Don't use very high entropy images.",
+		)
 	}
 
 	defer file.Close()
@@ -157,17 +131,30 @@ func IsValidServerImage(path string) {
 	if config.Width != config.Height {
 		log.Fatal("ERROR from utils.go > Make sure your server image is completely square so the image applies exactly like you would expect.")
 	}
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		log.Fatal("ERROR from utils.go > Failed to read image:", err)
+	}
+
+	return base64.StdEncoding.EncodeToString(data), format
 }
 
-func IsValidEmoji(path string) {
+// Check if path is valid Discord emoji. Returns base64 string encoding of the emoji and file extension.
+func IsValidEmoji(path string) (string, string) {
 	info, err := os.Stat(path)
 	if err != nil {
 		log.Fatal("ERROR from utils.go > Error while getting emoji stats. If you want to intentionally omit an emoji set the .env path to nil. Error message:", err)
 	}
 
 	// Discord limit is 256 KiB, but this for efficiency.
-	if info.Size() > 15*1024 {
-		log.Fatal("ERROR from utils.go > Keep emoji file under 15 KB for efficiency. It gets scaled to 128x128 anyways.")
+	if info.Size() > 36*1024 {
+		log.Fatal("ERROR from utils.go > Keep emoji file under 36 KB for efficiency.\n" +
+			"If you need help reducing size, try:\n" +
+			"- Downscale image to no larger than 128x128. Discord scales it down to that size anyways so higher quality makes no difference.\n" +
+			"- Use WEBP files, which uses more efficient compression (note: minor visual details might be lost, but this should be extremely minor for a tiny Discord emoji).\n" +
+			"- Don't use very high entropy images.",
+		)
 	}
 
 	file, err := os.Open(path)
@@ -190,4 +177,11 @@ func IsValidEmoji(path string) {
 	default:
 		log.Fatal("ERROR from utils.go > Emoji format not png, jpeg, or webp.")
 	}
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		log.Fatal("ERROR from utils.go > Failed to read emoji file:", err)
+	}
+
+	return base64.StdEncoding.EncodeToString(data), format
 }

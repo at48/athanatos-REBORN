@@ -1,5 +1,5 @@
 <div style="text-align: center; margin-bottom: 2rem;">
-    <img src="src/athanatos-REBORN.png" style="height: 200px; vertical-align: middle;" alt="Athanatos REBORN artwork">
+    <img src="src/athanatos-REBORN.webp" style="height: 200px; vertical-align: middle;" alt="Athanatos REBORN artwork">
     <img src="Demo.png" style="height: 200px; vertical-align: middle;" alt="Athanatos REBORN artwork">
 </div>
 

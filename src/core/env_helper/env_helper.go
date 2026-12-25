@@ -40,7 +40,15 @@ type Environment struct {
 	EMBED_DESCRIPTION    string
 }
 
+type Image struct {
+	BASE_64        string
+	FILE_EXTENSION string
+}
+
 var Env Environment
+
+var ServerIcon Image
+var Emoji Image
 
 // Loads environment variables into struct Env.
 func Setup() {
@@ -112,13 +120,21 @@ func Setup() {
 	}
 
 	Env.SERVER_IMG_FILE_NAME = os.Getenv("SERVER_IMG_FILE_NAME")
+	var b64, fileExtension string
+
 	if Env.SERVER_IMG_FILE_NAME != "nil" {
-		utils.IsValidServerImage(Env.SERVER_IMG_FILE_NAME)
+		b64, fileExtension = utils.IsValidServerImage(Env.SERVER_IMG_FILE_NAME)
+
+		ServerIcon.BASE_64 = b64
+		ServerIcon.FILE_EXTENSION = fileExtension
 	}
 
 	Env.NEW_EMOJI_PATH = os.Getenv("NEW_EMOJI_PATH")
 	if Env.NEW_EMOJI_PATH != "nil" {
-		utils.IsValidEmoji(Env.NEW_EMOJI_PATH)
+		b64, fileExtension = utils.IsValidEmoji(Env.NEW_EMOJI_PATH)
+
+		Emoji.BASE_64 = b64
+		Emoji.FILE_EXTENSION = fileExtension
 	}
 
 	Env.EMBED_TITLE = os.Getenv("EMBED_TITLE")

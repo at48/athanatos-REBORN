@@ -3,11 +3,9 @@ package removing
 import (
 	"Athanatos/core/env_helper"
 	"Athanatos/core/requests"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"log"
-	"os"
 	"sync"
 	"time"
 
@@ -82,24 +80,7 @@ func StickerDelete(s *discordgo.Session, m *discordgo.MessageCreate) {
 }
 
 func EmojiSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
-	emojiPath := env_helper.Env.NEW_EMOJI_PATH
-
-	if emojiPath == "nil" {
-		return
-	}
-
-	img, err := os.ReadFile(emojiPath)
-	if err != nil {
-		fmt.Println("Emoji file not found:", err)
-		return
-	}
-
-	if len(img) > 256*1024 {
-		fmt.Println("Emoji file too large (max 256 KB)")
-		return
-	}
-
-	encoded := "data:image/png;base64," + base64.StdEncoding.EncodeToString(img)
+	encoded := "data:image/" + env_helper.Emoji.FILE_EXTENSION + ";base64," + env_helper.Emoji.BASE_64
 
 	const count = 7
 	var wg sync.WaitGroup
@@ -111,7 +92,7 @@ func EmojiSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 			defer wg.Done()
 
 			_, err := s.GuildEmojiCreate(m.GuildID, &discordgo.EmojiParams{
-				Name:  fmt.Sprintf("athanatos_reborn_%d", i),
+				Name:  fmt.Sprintf("athanatos_reborn_%d", i+1),
 				Image: encoded,
 				Roles: []string{},
 			})

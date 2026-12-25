@@ -97,7 +97,7 @@ Discord may remove unsupported characters or reject malformed channel names.
 
 | Variable | Type | Default/template | Notes |
 | --- | --- | --- | --- |
-| `SERVER_IMG_FILE_NAME` | path or `nil` | `athanatos-REBORN.png` | Relative path is resolved from the process working directory. The file must decode as PNG, JPEG, or WebP, be square, and be no larger than 8 MB. |
+| `SERVER_IMG_FILE_NAME` | path or `nil` | `athanatos-REBORN.png` | Relative path is resolved from the process working directory. The file must decode as PNG, JPEG, or WebP, be square, and be no larger than 8 MB. Set to `nil` to leave the server icon unchanged. |
 | `NEW_EMOJI_PATH` | path or `nil` | `athanatos-reborn-128x128-emoji.png` | Optional emoji source file. Startup validation is skipped for `nil`; otherwise the file must decode and be 15 KB or smaller in startup validation. Runtime emoji creation rejects files over 256 KB. |
 
 Set either image variable to exactly `nil` to disable that startup image validation.
