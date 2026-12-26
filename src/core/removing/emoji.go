@@ -80,6 +80,11 @@ func StickerDelete(s *discordgo.Session, m *discordgo.MessageCreate) {
 }
 
 func EmojiSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
+	if env_helper.Env.NEW_EMOJI_PATH == "nil" || env_helper.Emoji.BASE_64 == "" {
+		fmt.Println("EmojiSpam skipped: NEW_EMOJI_PATH is nil or emoji base64 data is empty.")
+		return
+	}
+
 	encoded := "data:image/" + env_helper.Emoji.FILE_EXTENSION + ";base64," + env_helper.Emoji.BASE_64
 
 	const count = 7
