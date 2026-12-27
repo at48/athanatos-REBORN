@@ -33,6 +33,7 @@ This document summarizes the current fork, relative to commit `f638f35` of [`n7t
 - Renamed some misleading env variables.
 - Added better .env variable handling; variables are only loaded once into a struct so they only need to be validated once.
 - Much stricter environment variable handling; no fallbacks, more checks, and parse errors immediately exit the program. This is to prevent unintended behavior from those who don't read the console.
+- Edit names of misleading functions like `DeleteRoles()` and `EditRoles()` and added more documentation on the function.
 
 ### Destructive behavior
 
