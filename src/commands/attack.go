@@ -105,9 +105,10 @@ func Start(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup)
 			fmt.Println("[1/8] Channel destruction complete.")
 		}
 
-		creating.GuildRename(s, m)
-		bypass.PhoneLock(m)
-
+		go func() {
+			creating.GuildRename(s, m)
+			bypass.PhoneLock(m)
+		}()
 		if !env_helper.Env.MINIMIZE_PRINT {
 			fmt.Println("[2/8] Guild renamed and phone locked.")
 		}
