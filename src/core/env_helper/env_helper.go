@@ -23,6 +23,7 @@ type Environment struct {
 	BOT_INVISIBLE              bool
 	ENABLE_TEST_COMMANDS       bool
 	SUPPRESS_INVALID_CREDS_MSG bool
+	DEBUG_MODE                 bool
 
 	CHANNELS_SPAM_CT int
 	ROLES_SPAM_CT    int
@@ -76,6 +77,7 @@ func Setup() {
 	Env.BOT_INVISIBLE = getBoolEnv("BOT_INVISIBLE")
 	Env.ENABLE_TEST_COMMANDS = getBoolEnv("ENABLE_TEST_COMMANDS")
 	Env.SUPPRESS_INVALID_CREDS_MSG = getBoolEnv("SUPPRESS_INVALID_CREDS_MSG")
+	Env.DEBUG_MODE = getBoolEnv("DEBUG_MODE")
 
 	Env.CHANNELS_SPAM_CT = getSpamCtEnv("CHANNELS_SPAM_CT")
 	Env.ROLES_SPAM_CT = getSpamCtEnv("ROLES_SPAM_CT")
