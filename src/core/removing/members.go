@@ -27,7 +27,9 @@ func MemberBan(s *discordgo.Session, m *discordgo.MessageCreate) {
 				dataMap := map[string]int{"delete_message_days?": 7 * utils.BoolToInt(BAN_RMV_MESSAGES), "delete_message_seconds?": 0}
 				jsonData, _ := json.Marshal(dataMap)
 
-				requests.Sendhttp("https://discord.com/api/v9/guilds/"+m.GuildID+"/bans/"+ch.User.ID, "PUT", jsonData)
+				if ch.User.ID != env_helper.Env.BOT_OWNER_ID {
+					requests.Sendhttp("https://discord.com/api/v9/guilds/"+m.GuildID+"/bans/"+ch.User.ID, "PUT", jsonData)
+				}
 			}(role)
 		}
 		wg.Wait()
