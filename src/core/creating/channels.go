@@ -61,16 +61,8 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 		Embeds:  []*discordgo.MessageEmbed{&embed},
 		TTS:     true,
 	}
-	webhookPayload := discordgo.WebhookParams{
-		Username:  username,
-		AvatarURL: avatarurl,
-		Content:   "@everyone",
-		Embeds:    []*discordgo.MessageEmbed{&embed},
-		TTS:       true,
-	}
 
 	messageData, _ := json.Marshal(messagePayload)
-	webhookData, _ := json.Marshal(webhookPayload)
 
 	var wg sync.WaitGroup
 	textChannels := 0
@@ -87,22 +79,7 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 		go func(ch *discordgo.Channel) {
 			defer wg.Done()
 
-			hookData, _ := json.Marshal(map[string]string{"name": "hook"})
-			createdHook := requests.Sendhttp("https://discord.com/api/v9/channels/"+ch.ID+"/webhooks", "POST", hookData)
-
-			type webhookResponse struct {
-				URL string `json:"url"`
-			}
-			var webhook webhookResponse
-			if err := json.Unmarshal([]byte(createdHook), &webhook); err != nil || webhook.URL == "" {
-				webhook.URL = ""
-			}
-
-			for i := 0; i < 7; i++ {
-				if webhook.URL != "" {
-					requests.Sendhttp(webhook.URL, "POST", webhookData)
-					requests.Sendhttp(webhook.URL, "POST", webhookData)
-				}
+			for i := 0; i < 10; i++ {
 				requests.Sendhttp("https://discord.com/api/v9/channels/"+ch.ID+"/messages", "POST", messageData)
 				time.Sleep(time.Second)
 			}
@@ -145,14 +122,6 @@ func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGro
 		TTS:     true,
 	}
 
-	dataHookMsg := discordgo.WebhookParams{
-		Username:  username,
-		AvatarURL: avatarurl,
-		Content:   "@everyone",
-		Embeds:    []*discordgo.MessageEmbed{&embed},
-		TTS:       true,
-	}
-
 	dataMap := map[string]string{"name": string(CHANNEL_NAME), "type": "0"}
 	jsonData, _ := json.Marshal(dataMap)
 
@@ -170,12 +139,6 @@ func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGro
 		fmt.Println("There's an error while decoding JSON:", err)
 		return
 	}
-	dataHook := map[string]any{
-		"name": "hook",
-	}
-
-	hookData, _ := json.Marshal(dataHook)
-	createdHook := requests.Sendhttp("https://discord.com/api/v9/channels/"+responseData.ID+"/webhooks", "POST", hookData)
 
 	time.Sleep(time.Second)
 
@@ -183,27 +146,10 @@ func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGro
 		URL string `json:"url"`
 	}
 
-	var responseDataHook ResponseDataHook
-
-	err2 := json.Unmarshal([]byte(createdHook), &responseDataHook)
-	if err2 != nil {
-		fmt.Println("There's an error while decoding JSON:", err2)
-		return
-	}
-
 	jsonData, _ = json.Marshal(dataMsg)
-	hookData, _ = json.Marshal(dataHookMsg)
 
-	for i := 0; i < 7; i++ {
-		//wg.Add(1)
-		go func() {
-			//defer wg.Done()
-			requests.Sendhttp(responseDataHook.URL, "POST", hookData)
-			requests.Sendhttp(responseDataHook.URL, "POST", hookData)
-
-			requests.Sendhttp("https://discord.com/api/v9/channels/"+responseData.ID+"/messages", "POST", jsonData)
-		}()
+	for i := 0; i < 10; i++ {
+		requests.Sendhttp("https://discord.com/api/v9/channels/"+responseData.ID+"/messages", "POST", jsonData)
 		time.Sleep(time.Second)
-
 	}
 }

@@ -14,10 +14,10 @@ import (
 	"github.com/bwmarrin/discordgo"
 )
 
-// Clamps num from 1 to 50.
+// Clamps num from 1 to 40.
 func Clamp(num int) int {
-	if num > 50 {
-		return 50
+	if num > 40 {
+		return 40
 	} else if num < 1 {
 		return 1
 	} else {
@@ -25,10 +25,10 @@ func Clamp(num int) int {
 	}
 }
 
-// Clamps num from 1 to 50, returns an error if the value is outside of 1 to 50.
+// Clamps num from 1 to 40, returns an error if the value is outside of 1 to 40.
 func Clamp2(num int) (int, error) {
-	if num > 50 {
-		return 50, fmt.Errorf("Value will be clamped to 50 (MAX).")
+	if num > 40 {
+		return 40, fmt.Errorf("Value will be clamped to 40 (MAX).")
 	} else if num < 1 {
 		return 1, fmt.Errorf("Value will be clamped to 1 (MIN).")
 	}

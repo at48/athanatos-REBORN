@@ -25,7 +25,7 @@ This document summarizes the current fork, relative to commit `f638f35` of [`n7t
 - Uses `BOT_TOKEN` for the Discord session and `BOT_OWNER_ID` for owner-only command checks.
 - Prints startup configuration, masked sensitive values, clamped counts, locale validation, server-image checks, and warnings.
 - Supports invisible status through `BOT_INVISIBLE` and streaming-style activity text through `BOT_STATUS`.
-- Applies `1`-`50` clamping to channel and role spam counts where supported by each command.
+- Applies `1`-`40` clamping to channel and role spam counts where supported by each command.
 - Supports an optional emoji image through `NEW_EMOJI_PATH`; setting it to `nil` disables emoji creation.
 - Truncates Discord text fields to supported limits or supplies defaults for missing values.
 - Provides `src/.env.example` as a sanitized configuration template.

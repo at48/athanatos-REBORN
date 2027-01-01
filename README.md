@@ -149,8 +149,8 @@ Safety and behavior:
 
 Content and counts:
 
-- `CHANNELS_SPAM_CT`, clamped to 1-50
-- `ROLES_SPAM_CT`, clamped to 1-50
+- `CHANNELS_SPAM_CT`, clamped to 1-40
+- `ROLES_SPAM_CT`, clamped to 1-40
 - `SERVER_NAME`, `CHANNEL_NAME`, `ROLE_NAME`
 - `SERVER_IMG_FILE_NAME`, `NEW_EMOJI_PATH`
 - `EMBED_TITLE`, `EMBED_DESCRIPTION`, `EMBED_IMG_URL`
