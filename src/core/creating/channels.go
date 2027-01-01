@@ -13,7 +13,7 @@ import (
 )
 
 func DeleteChannels(s *discordgo.Session, channels []*discordgo.Channel) {
-	const batchSize = 50
+	const batchSize = 40
 
 	for i := 0; i < len(channels); i += batchSize {
 		end := i + batchSize
@@ -70,7 +70,7 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 		if channel.Type != discordgo.ChannelTypeGuildText {
 			continue
 		}
-		if textChannels >= 50 {
+		if textChannels >= 40 {
 			break
 		}
 		textChannels++
