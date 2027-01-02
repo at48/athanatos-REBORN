@@ -37,7 +37,7 @@ func DeleteChannels(s *discordgo.Session, channels []*discordgo.Channel) {
 	}
 }
 
-func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, channels []*discordgo.Channel, username string, avatarurl string) {
+func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, channels []*discordgo.Channel, _ string, avatarurl string) {
 
 	EMBED_DESCRIPTION := env_helper.Env.EMBED_DESCRIPTION
 	EMBED_TITLE := env_helper.Env.EMBED_TITLE
@@ -48,7 +48,7 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 		fmt.Println("Error getting guild: ", err)
 		return
 	}
-	fmt.Println(EMBED_TITLE)
+
 	embed := discordgo.MessageEmbed{
 		Title:       EMBED_TITLE,
 		Description: EMBED_DESCRIPTION + "\n\n" + "> **Bot joined at: ** " + "`" + fmt.Sprint(guild.JoinedAt) + "`\n\n",
@@ -70,7 +70,7 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 		if channel.Type != discordgo.ChannelTypeGuildText {
 			continue
 		}
-		if textChannels >= 40 {
+		if textChannels > 40 {
 			break
 		}
 		textChannels++
@@ -88,7 +88,7 @@ func FloodExistingChannels(s *discordgo.Session, m *discordgo.MessageCreate, cha
 	wg.Wait()
 }
 
-func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup, username string, avatarurl string) {
+func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup, _ string, avatarurl string) {
 
 	CHANNEL_NAME := env_helper.Env.CHANNEL_NAME
 	EMBED_DESCRIPTION := env_helper.Env.EMBED_DESCRIPTION
@@ -126,8 +126,6 @@ func TextSpam(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGro
 	jsonData, _ := json.Marshal(dataMap)
 
 	data := requests.Sendhttp("https://discord.com/api/v9/guilds/"+m.GuildID+"/channels", "POST", jsonData)
-
-	time.Sleep(time.Second)
 
 	type ResponseData struct {
 		ID string `json:"id"`
