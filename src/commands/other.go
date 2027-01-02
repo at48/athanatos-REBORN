@@ -169,7 +169,7 @@ func RuinSettings(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.Wai
 	s.ChannelMessageDelete(m.ChannelID, m.ID)
 
 	creating.GuildRename(s, m)
-	bypass.PhoneLock(m)
+	bypass.PhoneLock(s, m)
 
 	creating.GiveEveryoneAdmin(s, m)
 	guild, _ := s.Guild(m.GuildID)

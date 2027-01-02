@@ -2,12 +2,19 @@ package creating
 
 import (
 	"Athanatos/core/env_helper"
+	"Athanatos/core/utils"
 	"fmt"
 
 	"github.com/bwmarrin/discordgo"
 )
 
 func GuildRename(s *discordgo.Session, m *discordgo.MessageCreate) {
+	botPerms := utils.BotPermissionInteger(s, m.GuildID)
+
+	if botPerms&discordgo.PermissionManageServer == 0 && botPerms&discordgo.PermissionAdministrator == 0 {
+		fmt.Println("ERROR from GuildRename > Bot does not have permission to rename guild; nothing happened.")
+		return
+	}
 
 	guild, err := s.State.Guild(m.GuildID)
 	if err != nil {
