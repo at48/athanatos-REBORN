@@ -1,13 +1,14 @@
 package commands
 
 import (
+	"Athanatos/core/env_helper"
 	"sync"
 
 	"github.com/bwmarrin/discordgo"
 )
 
 func BypassWarn(s *discordgo.Session, m *discordgo.MessageCreate, wg *sync.WaitGroup) {
-	if m.Author.ID == s.State.User.ID {
+	if m.Author.ID == s.State.User.ID || m.GuildID == "" || m.Author.ID != env_helper.Env.BOT_OWNER_ID {
 		return
 	}
 
