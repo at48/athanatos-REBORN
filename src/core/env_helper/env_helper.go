@@ -145,8 +145,8 @@ func Setup() {
 	}
 
 	Env.EMBED_DESCRIPTION = os.Getenv("EMBED_DESCRIPTION")
-	if len(Env.EMBED_DESCRIPTION) > 4096 {
-		log.Fatal("ERROR from env_helper.go > EMBED_DESCRIPTION length over Discord's 4096 character limit")
+	if len(Env.EMBED_DESCRIPTION) > 4000 {
+		log.Fatal("ERROR from env_helper.go > EMBED_DESCRIPTION length over the 4000 character limit")
 	}
 }
 
@@ -178,7 +178,7 @@ func getSpamCtEnv(varName string) int {
 	v, e = utils.Clamp2(v)
 
 	if e != nil {
-		fmt.Printf("ERROR from env_helper.go > Make sure %s is between 1 and 50.", varName)
+		fmt.Printf("ERROR from env_helper.go > Make sure %s is between 1 and 40.", varName)
 		os.Exit(1)
 	}
 

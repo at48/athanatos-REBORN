@@ -2,8 +2,6 @@
 
 This document summarizes the current fork, relative to commit `f638f35` of [`n7tr/Athanatos-Discord-Bot`](https://github.com/n7tr/Athanatos-Discord-Bot).
 
-## Current release updates
-
 ### Commands
 
 - Added `.admin_me`, restricted to `BOT_OWNER_ID`, which creates a hoisted administrator role and assigns it to the owner.
@@ -25,19 +23,21 @@ This document summarizes the current fork, relative to commit `f638f35` of [`n7t
 - Uses `BOT_TOKEN` for the Discord session and `BOT_OWNER_ID` for owner-only command checks.
 - Prints startup configuration, masked sensitive values, clamped counts, locale validation, server-image checks, and warnings.
 - Supports invisible status through `BOT_INVISIBLE` and streaming-style activity text through `BOT_STATUS`.
-- Applies `1`-`50` clamping to channel and role spam counts where supported by each command.
+- Applies `1`-`40` clamping to channel and role spam counts where supported by each command.
 - Supports an optional emoji image through `NEW_EMOJI_PATH`; setting it to `nil` disables emoji creation.
 - Truncates Discord text fields to supported limits or supplies defaults for missing values.
 - Provides `src/.env.example` as a sanitized configuration template.
-- Added lots of more environment variables for even more configs, such as `MINIMIZE_PRINT` and `NON_OWNERS_CAN_NUKE`.
+- Added lots of more environment variables for even more configs, such as `MINIMIZE_PRINT`, `BAN_RMV_MESSAGES` and `NON_OWNERS_CAN_NUKE`.
 - Renamed some misleading env variables.
 - Added better .env variable handling; variables are only loaded once into a struct so they only need to be validated once.
 - Much stricter environment variable handling; no fallbacks, more checks, and parse errors immediately exit the program. This is to prevent unintended behavior from those who don't read the console.
 - Edit names of misleading functions like `DeleteRoles()` and `EditRoles()` and added more documentation on the function.
+- Removed webhook spam as it was unreliable and highly subject to rate limiting. It just uses vanilla message spam now.
+- Added permissions checks for many commands to avoid too many 429 and cloudflare rate limit bans.
 
 ### Destructive behavior
 
-- `.start` had some operations reordered, can now spam emoji, can now delete stickers, log info and timestamp, etc.
+- `.start` had some operations reordered, can now spam emoji, can now delete stickers, destroy soundboard, log info and timestamp, log operations, etc.
 - `.attack_channels` deletes channels and creates one replacement channel.
 - `.attack_roles` deletes roles, edits the `@everyone` role, and creates configured role spam.
 - `.flood_messages` sends the `.start`-style embed payload across existing text channels only, without creating channels. It processes up to 50 text channels and performs seven rounds of direct and optional webhook sends.

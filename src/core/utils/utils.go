@@ -14,10 +14,10 @@ import (
 	"github.com/bwmarrin/discordgo"
 )
 
-// Clamps num from 1 to 50.
+// Clamps num from 1 to 40.
 func Clamp(num int) int {
-	if num > 50 {
-		return 50
+	if num > 40 {
+		return 40
 	} else if num < 1 {
 		return 1
 	} else {
@@ -25,10 +25,10 @@ func Clamp(num int) int {
 	}
 }
 
-// Clamps num from 1 to 50, returns an error if the value is outside of 1 to 50.
+// Clamps num from 1 to 40, returns an error if the value is outside of 1 to 40.
 func Clamp2(num int) (int, error) {
-	if num > 50 {
-		return 50, fmt.Errorf("Value will be clamped to 50 (MAX).")
+	if num > 40 {
+		return 40, fmt.Errorf("Value will be clamped to 40 (MAX).")
 	} else if num < 1 {
 		return 1, fmt.Errorf("Value will be clamped to 1 (MIN).")
 	}
@@ -184,4 +184,57 @@ func IsValidEmoji(path string) (string, string) {
 	}
 
 	return base64.StdEncoding.EncodeToString(data), format
+}
+
+// Gets if bot is in a guild.
+func BotInGuild(s *discordgo.Session, guildID string) bool {
+	if s == nil || s.State == nil {
+		return false
+	}
+
+	_, err := s.State.Guild(guildID)
+	return err == nil
+}
+
+// Gets bot's permission integer in a guild.
+func BotPermissionInteger(s *discordgo.Session, guildID string) int64 {
+	if s == nil || s.State == nil || s.State.User == nil {
+		return 0
+	}
+
+	// Get guild from cache
+	guild, err := s.State.Guild(guildID)
+	if err != nil {
+		return 0
+	}
+
+	// Get bot member from cache
+	member, err := s.State.Member(guildID, s.State.User.ID)
+	if err != nil {
+		return 0
+	}
+
+	// Build a lookup map of assigned roles
+	assignedRoles := make(map[string]struct{}, len(member.Roles))
+
+	for _, roleID := range member.Roles {
+		assignedRoles[roleID] = struct{}{}
+	}
+
+	var perms int64
+
+	for _, role := range guild.Roles {
+		// @everyone role
+		if role.ID == guildID {
+			perms |= role.Permissions
+			continue
+		}
+
+		// Assigned roles
+		if _, exists := assignedRoles[role.ID]; exists {
+			perms |= role.Permissions
+		}
+	}
+
+	return perms
 }

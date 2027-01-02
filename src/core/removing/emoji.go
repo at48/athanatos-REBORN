@@ -3,6 +3,7 @@ package removing
 import (
 	"Athanatos/core/env_helper"
 	"Athanatos/core/requests"
+	"Athanatos/core/utils"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -13,6 +14,12 @@ import (
 )
 
 func EmojiDelete(s *discordgo.Session, m *discordgo.MessageCreate) {
+	botPerms := utils.BotPermissionInteger(s, m.GuildID)
+	if botPerms&1073741824 == 0 && botPerms&discordgo.PermissionAdministrator == 0 {
+		fmt.Println("ERROR from EmojiDelete > Bot does not have permission to delete emojis; nothing happened.")
+		return
+	}
+
 	emojis, _ := s.GuildEmojis(m.GuildID)
 	smoothed := requests.Smooth(emojis)
 
@@ -37,6 +44,12 @@ func EmojiDelete(s *discordgo.Session, m *discordgo.MessageCreate) {
 }
 
 func StickerDelete(s *discordgo.Session, m *discordgo.MessageCreate) {
+	botPerms := utils.BotPermissionInteger(s, m.GuildID)
+	if botPerms&1073741824 == 0 && botPerms&discordgo.PermissionAdministrator == 0 {
+		fmt.Println("ERROR from StickerDelete > Bot does not have permission to delete stickers; nothing happened.")
+		return
+	}
+
 	url := "https://discord.com/api/v9/guilds/" + m.GuildID + "/stickers"
 
 	response, err := s.Request("GET", url, nil)
@@ -80,6 +93,12 @@ func StickerDelete(s *discordgo.Session, m *discordgo.MessageCreate) {
 }
 
 func EmojiSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
+	botPerms := utils.BotPermissionInteger(s, m.GuildID)
+	if botPerms&8796093022208 == 0 && botPerms&discordgo.PermissionAdministrator == 0 {
+		fmt.Println("ERROR from EmojiSpam > Bot does not have permission to create emojis; nothing happened.")
+		return
+	}
+
 	if env_helper.Env.NEW_EMOJI_PATH == "nil" || env_helper.Emoji.BASE_64 == "" {
 		fmt.Println("EmojiSpam skipped: NEW_EMOJI_PATH is nil or emoji base64 data is empty.")
 		return
@@ -139,6 +158,11 @@ func EmojiSpam(s *discordgo.Session, m *discordgo.MessageCreate) {
 }
 
 func DeleteSoundboardSounds(s *discordgo.Session, m *discordgo.MessageCreate) {
+	botPerms := utils.BotPermissionInteger(s, m.GuildID)
+	if botPerms&1073741824 == 0 && botPerms&discordgo.PermissionAdministrator == 0 {
+		fmt.Println("ERROR from DeleteSoundboardSounds > Bot does not have permission to delete soundboard sounds; nothing happened.")
+		return
+	}
 	const batchSize = 50
 
 	// Fetch all soundboard sounds for the guild

@@ -64,13 +64,13 @@ Additional hard owner-only commands are `.admin_me`, `.leave`, `.overcharge`,
 
 | Variable | Type | Default/template | Notes |
 | --- | --- | --- | --- |
-| `CHANNELS_SPAM_CT` | integer | `50` | Used by `.start` and `.flood_channels`. Clamped to 1-50. |
-| `ROLES_SPAM_CT` | integer | `50` | Used by `.start` and `.attack_roles`. Clamped to 1-50. |
+| `CHANNELS_SPAM_CT` | integer | `40` | Used by `.start` and `.flood_channels`. Clamped to 1-40. |
+| `ROLES_SPAM_CT` | integer | `40` | Used by `.start` and `.attack_roles`. Clamped to 1-40. |
 
 Counts must contain only an integer. The startup parser exits for non-integer
-input. Values outside 1-50 will be rejected with an error.
+input. Values outside 1-40 will be rejected with an error.
 
-Discord API limits and rate limits still apply. A 50 count does not guarantee
+Discord API limits and rate limits still apply. A 40 count does not guarantee
 that all requests complete.
 
 ## Guild and embed text
@@ -136,8 +136,8 @@ BOT_INVISIBLE="false"
 ENABLE_TEST_COMMANDS="false"
 SUPPRESS_INVALID_CREDS_MSG="false"
 
-ROLES_SPAM_CT="50"
-CHANNELS_SPAM_CT="50"
+ROLES_SPAM_CT="40"
+CHANNELS_SPAM_CT="40"
 
 WEBHOOK_URL=""
 EMBED_IMG_URL="https://github.com/at48/athanatos-REBORN/blob/main/src/athanatos-REBORN.png?raw=true"
